@@ -1,0 +1,47 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    camelCase
+  aturan
+    check
+    method
+    uses
+    camelCase
+  aturan
+    check
+    constant
+    uses
+    UPPER_SNAKE_CASE
+  aturan
+    check
+    local
+    uses
+    snake_case
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration type: (type_identifier) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))) (class_declaration name: (identifier) body: (class_body)) (class_declaration name: (identifier) body: (class_body)))
+
+Baris | Jenis    | Nama             | Konvensi          | Status
+1     | class    | GudangBarang     | PascalCase        | VALID
+2     | constant | BATAS_STOK       | UPPER_SNAKE_CASE  | VALID
+2     | constant | stok_minimum     | UPPER_SNAKE_CASE  | TIDAK VALID
+3     | field    | namaBarang       | camelCase         | VALID
+3     | field    | Namabarang       | camelCase         | TIDAK VALID
+3     | field    | kodeBarang2      | camelCase         | TIDAK VALID
+4     | method   | cekStok          | camelCase         | VALID
+5     | local    | jumlahItem       | snake_case        | TIDAK VALID
+5     | local    | jumlah_item      | snake_case        | VALID
+7     | method   | CekGudang2       | camelCase         | TIDAK VALID
+9     | class    | RekapNILAI       | PascalCase        | TIDAK VALID
+10    | class    | gudang_barang    | PascalCase        | TIDAK VALID
+12 identifier, 7 tidak valid
+(kode keluar 1)

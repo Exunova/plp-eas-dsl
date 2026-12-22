@@ -1,0 +1,11 @@
+// DSL aturan penamaan Java: check <jenis> uses <konvensi>;
+program: aturan+
+aturan: CHECK JENIS USES GAYA ";"
+
+CHECK: /\bcheck\b/
+USES: /\buses\b/
+JENIS: /\b(?:class|field|method|constant|local)\b/
+GAYA: /\b(?:PascalCase|camelCase|snake_case|UPPER_SNAKE_CASE)\b/
+
+%import common.WS
+%ignore WS

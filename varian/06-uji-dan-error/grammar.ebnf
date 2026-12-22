@@ -1,0 +1,7 @@
+(* EBNF aturan DSL pemeriksa penamaan identifier Java *)
+program   = aturan , { aturan } ;
+aturan    = "check" , jenis , "uses" , konvensi , ";" ;
+jenis     = "class" | "field" | "method" | "constant" | "local" ;
+konvensi  = "PascalCase" | "camelCase" | "snake_case" | "UPPER_SNAKE_CASE" ;
+
+(* Lexer juga mengenali komentar "//" sampai akhir baris dan mengabaikannya. *)

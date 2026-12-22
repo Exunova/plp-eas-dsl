@@ -1,0 +1,4 @@
+aturan_duplikat.dsl + contoh.java: kode keluar 2; pesan 'aturan ganda' ada
+aturan_rusak.dsl + contoh.java: kode keluar 2; pesan 'ERROR aturan DSL' ada
+aturan.dsl + contoh_rusak.java: kode keluar 2; pesan 'tidak dapat diurai' ada
+tidak_ada.dsl + contoh.java: kode keluar 2; pesan 'tidak ditemukan' ada

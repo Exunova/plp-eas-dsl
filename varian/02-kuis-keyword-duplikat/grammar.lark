@@ -1,0 +1,18 @@
+// DSL aturan penamaan + larangan kata kunci + larangan duplikat
+program: perintah+
+perintah: aturan | larangan_keyword | larangan_duplikat
+aturan: CHECK JENIS USES GAYA ";"
+larangan_keyword: FORBID KEYWORD FOR JENIS ("," JENIS)* ";"
+larangan_duplikat: FORBID DUPLICATE FOR JENIS ";"
+
+CHECK: /\bcheck\b/
+USES: /\buses\b/
+FORBID: /\bforbid\b/
+KEYWORD: /\bkeyword\b/
+DUPLICATE: /\bduplicate\b/
+FOR: /\bfor\b/
+JENIS: /\b(?:class|atribut|method|konstanta)\b/
+GAYA: /\b(?:PascalCase|camelCase|snake_case|UPPER_SNAKE_CASE)\b/
+
+%import common.WS
+%ignore WS

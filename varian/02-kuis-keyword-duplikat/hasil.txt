@@ -1,0 +1,61 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  perintah
+    aturan
+      check
+      class
+      uses
+      PascalCase
+  perintah
+    aturan
+      check
+      atribut
+      uses
+      camelCase
+  perintah
+    aturan
+      check
+      method
+      uses
+      camelCase
+  perintah
+    aturan
+      check
+      konstanta
+      uses
+      UPPER_SNAKE_CASE
+  perintah
+    larangan_keyword
+      forbid
+      keyword
+      for
+      class
+      atribut
+      method
+  perintah
+    larangan_duplikat
+      forbid
+      duplicate
+      for
+      atribut
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))) (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))) (field_declaration type: (type_identifier) declarator: (variable_declarator name: (identifier))) (field_declaration type: (floating_point_type) declarator: (variable_declarator name: (identifier))) (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))))
+
+Baris | Jenis     | Nama          | Konvensi          | Status      | Keterangan
+1     | class     | Class         | PascalCase        | VALID       | 
+2     | atribut   | return        | camelCase         | TIDAK VALID | kata kunci Java
+3     | method    | static        | camelCase         | TIDAK VALID | kata kunci Java
+5     | class     | Produk        | PascalCase        | VALID       | 
+6     | atribut   | harga         | camelCase         | VALID       | 
+7     | atribut   | namaProduk    | camelCase         | VALID       | 
+8     | atribut   | harga         | camelCase         | TIDAK VALID | duplikat di class Produk
+9     | konstanta | MAKS_HARGA    | UPPER_SNAKE_CASE  | VALID       | 
+9     | konstanta | batasLulus    | UPPER_SNAKE_CASE  | TIDAK VALID | tidak sesuai UPPER_SNAKE_CASE
+10    | method    | hitungHarga   | camelCase         | VALID       | 
+11    | method    | HitungTotal   | camelCase         | TIDAK VALID | tidak sesuai camelCase
+
+Duplikat: Produk.harga (2x)
+11 identifier, 5 tidak valid
+(kode keluar 1)

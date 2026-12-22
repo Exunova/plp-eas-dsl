@@ -1,0 +1,45 @@
+$ python pipeline.py aturan_local_camel.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    camelCase
+  aturan
+    check
+    method
+    uses
+    camelCase
+  aturan
+    check
+    constant
+    uses
+    UPPER_SNAKE_CASE
+  aturan
+    check
+    local
+    uses
+    camelCase
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration type: (type_identifier) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (expression_statement (assignment_expression left: (identifier) right: (identifier))))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))) (class_declaration name: (identifier) body: (class_body)))
+
+Baris | Jenis    | Nama               | Konvensi          | Status
+1     | class    | RekapTransaksiV2   | PascalCase        | VALID
+2     | constant | MAKS_TRANSAKSI     | UPPER_SNAKE_CASE  | VALID
+2     | constant | batasHarian        | UPPER_SNAKE_CASE  | TIDAK VALID
+3     | field    | namaKasir          | camelCase         | VALID
+3     | field    | NamaPelanggan      | camelCase         | TIDAK VALID
+4     | method   | hitungTotal        | camelCase         | VALID
+5     | local    | total_bayar        | camelCase         | TIDAK VALID
+5     | local    | totalBayar         | camelCase         | VALID
+8     | method   | CetakStruk         | camelCase         | TIDAK VALID
+11    | class    | rekap_transaksi    | PascalCase        | TIDAK VALID
+10 identifier, 5 tidak valid
+(kode keluar 1)

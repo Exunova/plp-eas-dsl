@@ -1,0 +1,3 @@
+class Rusak {
+    void hitung( {
+}

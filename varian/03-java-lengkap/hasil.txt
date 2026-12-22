@@ -1,0 +1,99 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    interface
+    uses
+    PascalCase
+  aturan
+    check
+    enum
+    uses
+    PascalCase
+  aturan
+    check
+    record
+    uses
+    PascalCase
+  aturan
+    check
+    annotation
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    camelCase
+  aturan
+    check
+    method
+    uses
+    camelCase
+  aturan
+    check
+    constructor
+    uses
+    PascalCase
+  aturan
+    check
+    parameter
+    uses
+    camelCase
+  aturan
+    check
+    local
+    uses
+    snake_case
+  aturan
+    check
+    constant
+    uses
+    UPPER_SNAKE_CASE
+  aturan
+    check
+    enum_constant
+    uses
+    UPPER_SNAKE_CASE
+  aturan
+    check
+    type_parameter
+    uses
+    PascalCase
+
+TREE-SITTER CST
+(program (annotation_type_declaration name: (identifier) body: (annotation_type_body)) (interface_declaration name: (identifier) body: (interface_body (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters)))) (enum_declaration name: (identifier) body: (enum_body (enum_constant name: (identifier)) (enum_constant name: (identifier)) (enum_constant name: (identifier)))) (record_declaration name: (identifier) parameters: (formal_parameters (formal_parameter type: (type_identifier) name: (identifier)) (formal_parameter type: (type_identifier) name: (identifier))) body: (class_body)) (class_declaration name: (identifier) type_parameters: (type_parameters (type_parameter (type_identifier))) body: (class_body (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier))) (field_declaration (modifiers) type: (type_identifier) declarator: (variable_declarator name: (identifier))) (constructor_declaration (modifiers) name: (identifier) parameters: (formal_parameters (formal_parameter type: (type_identifier) name: (identifier))) body: (constructor_body)) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters (formal_parameter type: (integral_type) name: (identifier)) (formal_parameter type: (integral_type) name: (identifier))) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))))
+
+Baris | Jenis          | Nama             | Konvensi          | Status
+1     | annotation     | Penanda          | PascalCase        | VALID
+2     | interface      | BisaDicetak      | PascalCase        | VALID
+3     | method         | cetak            | camelCase         | VALID
+5     | enum           | StatusPesanan    | PascalCase        | VALID
+5     | enum_constant  | BARU             | UPPER_SNAKE_CASE  | VALID
+5     | enum_constant  | DALAM_PROSES     | UPPER_SNAKE_CASE  | VALID
+5     | enum_constant  | selesai          | UPPER_SNAKE_CASE  | TIDAK VALID
+6     | record         | Alamat           | PascalCase        | VALID
+6     | parameter      | kota             | camelCase         | VALID
+6     | parameter      | KodePos          | camelCase         | TIDAK VALID
+7     | class          | Pesanan          | PascalCase        | VALID
+7     | type_parameter | T                | PascalCase        | VALID
+8     | constant       | MAKS_ITEM        | UPPER_SNAKE_CASE  | VALID
+8     | constant       | batasItem        | UPPER_SNAKE_CASE  | TIDAK VALID
+9     | field          | jumlah_item      | camelCase         | TIDAK VALID
+10    | field          | namaPembeli      | camelCase         | VALID
+11    | constructor    | Pesanan          | PascalCase        | VALID
+11    | parameter      | NamaPembeli      | camelCase         | TIDAK VALID
+12    | method         | tambahItem       | camelCase         | VALID
+12    | parameter      | jumlahItem       | camelCase         | VALID
+12    | parameter      | JumlahBaru       | camelCase         | TIDAK VALID
+13    | local          | total_item       | snake_case        | VALID
+13    | local          | totalItem        | snake_case        | TIDAK VALID
+15    | method         | Cetak            | camelCase         | TIDAK VALID
+24 identifier, 8 tidak valid
+(kode keluar 1)

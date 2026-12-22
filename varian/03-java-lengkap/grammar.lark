@@ -1,0 +1,11 @@
+// DSL aturan penamaan Java untuk banyak jenis identifier
+program: aturan+
+aturan: CHECK JENIS USES GAYA ";"
+
+CHECK: /\bcheck\b/
+USES: /\buses\b/
+JENIS: /\b(?:class|interface|enum|record|annotation|field|method|constructor|parameter|local|constant|enum_constant|type_parameter)\b/
+GAYA: /\b(?:PascalCase|camelCase|snake_case|UPPER_SNAKE_CASE)\b/
+
+%import common.WS
+%ignore WS

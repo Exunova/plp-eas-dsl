@@ -1,0 +1,7 @@
+(* EBNF aturan DSL untuk banyak jenis identifier Java *)
+program   = aturan , { aturan } ;
+aturan    = "check" , jenis , "uses" , konvensi , ";" ;
+jenis     = "class" | "interface" | "enum" | "record" | "annotation"
+          | "field" | "method" | "constructor" | "parameter" | "local"
+          | "constant" | "enum_constant" | "type_parameter" ;
+konvensi  = "PascalCase" | "camelCase" | "snake_case" | "UPPER_SNAKE_CASE" ;

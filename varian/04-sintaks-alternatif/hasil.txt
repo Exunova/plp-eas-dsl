@@ -1,0 +1,45 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  perintah
+    periksa
+    class
+    pakai
+    PascalCase
+  perintah
+    periksa
+    atribut
+    pakai
+    camelCase
+  perintah
+    periksa
+    method
+    pakai
+    camelCase
+  perintah
+    periksa
+    konstanta
+    pakai
+    UPPER_SNAKE_CASE
+  perintah
+    periksa
+    lokal
+    pakai
+    snake_case
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration type: (type_identifier) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (expression_statement (assignment_expression left: (identifier) right: (identifier))))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))) (class_declaration name: (identifier) body: (class_body)))
+
+Baris | Jenis      | Nama               | Konvensi          | Status
+1     | class      | KatalogBuku        | PascalCase        | VALID
+2     | konstanta  | PINJAM_MAKS        | UPPER_SNAKE_CASE  | VALID
+2     | konstanta  | pinjamHarian       | UPPER_SNAKE_CASE  | TIDAK VALID
+3     | atribut    | judulBuku          | camelCase         | VALID
+3     | atribut    | JudulBuku          | camelCase         | TIDAK VALID
+4     | method     | tambahBuku         | camelCase         | VALID
+5     | lokal      | jumlah_halaman     | snake_case        | VALID
+5     | lokal      | jumlahHalaman      | snake_case        | TIDAK VALID
+8     | method     | HapusBuku          | camelCase         | TIDAK VALID
+11    | class      | katalog_buku       | PascalCase        | TIDAK VALID
+10 identifier, 5 tidak valid
+(kode keluar 1)

@@ -1,0 +1,5 @@
+(* EBNF aturan DSL berbahasa Indonesia *)
+program   = perintah , { perintah } ;
+perintah  = "periksa" , jenis , "pakai" , konvensi , ";" ;
+jenis     = "class" | "atribut" | "method" | "konstanta" | "lokal" ;
+konvensi  = "PascalCase" | "camelCase" | "snake_case" | "UPPER_SNAKE_CASE" ;

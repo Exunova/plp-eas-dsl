@@ -1,0 +1,11 @@
+// DSL aturan penamaan Java: periksa <jenis> pakai <konvensi>;
+program: perintah+
+perintah: PERIKSA JENIS PAKAI GAYA ";"
+
+PERIKSA: /\bperiksa\b/
+PAKAI: /\bpakai\b/
+JENIS: /\b(?:class|atribut|method|konstanta|lokal)\b/
+GAYA: /\b(?:PascalCase|camelCase|snake_case|UPPER_SNAKE_CASE)\b/
+
+%import common.WS
+%ignore WS

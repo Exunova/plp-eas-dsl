@@ -1,0 +1,40 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    camelCase
+  aturan
+    check
+    method
+    uses
+    camelCase
+  aturan
+    check
+    constant
+    uses
+    UPPER_SNAKE_CASE
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (expression_statement (assignment_expression left: (identifier) right: (identifier))))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))) (class_declaration name: (identifier) body: (class_body)))
+
+Baris | Jenis    | Nama             | Konvensi          | Status
+1     | class    | GudangToko       | PascalCase        | VALID
+2     | constant | BATAS_STOK       | UPPER_SNAKE_CASE  | VALID
+2     | constant | batasMasuk       | UPPER_SNAKE_CASE  | TIDAK VALID
+3     | field    | jumlahBarang     | camelCase         | VALID
+3     | field    | JumlahKeluar     | camelCase         | TIDAK VALID
+4     | method   | cekStok          | camelCase         | VALID
+5     | local    | total_item       | -                 | DILEWATI
+5     | local    | totalItem        | -                 | DILEWATI
+8     | method   | HapusStok        | camelCase         | TIDAK VALID
+10    | class    | gudang_toko      | PascalCase        | TIDAK VALID
+10 identifier, 4 tidak valid, 2 dilewati
+(kode keluar 1)
