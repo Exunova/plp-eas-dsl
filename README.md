@@ -18,6 +18,19 @@ Penekanan persiapan:
 - Soal 3 dan 4 (praktik): berkas di folder tiap varian siap disalin; PDF menjelaskan isi keluaran.
 - Soal 5 adalah prediksi pengujian karena tidak ada di gambar soal.
 
+## Konteks ujian dan kuis
+
+Semua bahan asli yang menjadi dasar simulasi ada di [konteks/README.md](konteks/README.md):
+
+- [Konteks_EAS_2B_2026.md](konteks/Konteks_EAS_2B_2026.md): salinan teks screenshot EAS, ketentuan
+  dua sesi, dan detail Soal 1-4. Soal 5 tidak ada di screenshot dan dicatat sebagai prediksi.
+- [Kuis_PLP_21_Des_2026.md](konteks/Kuis_PLP_21_Des_2026.md): salinan kuis terakhir 21 Desember
+  2026 tentang konstanta, reserved keyword, dan duplikasi nama atribut.
+- [Starter_DSL_Penamaan_Java.md](konteks/Starter_DSL_Penamaan_Java.md): ringkasan project starter
+  kelas sebelum kuis/EAS.
+- [Simulasi_EAS_PLP_1-5_teman.pdf](konteks/Simulasi_EAS_PLP_1-5_teman.pdf): simulasi 5 soal
+  buatan teman beserta kunci. Bukan soal resmi dan bukan kebocoran.
+
 ## Varian
 
 | Folder | Fokus | Hasil uji | Halaman di PDF lengkap |
