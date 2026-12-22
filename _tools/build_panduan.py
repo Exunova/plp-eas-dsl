@@ -487,7 +487,7 @@ def susun_config():
         "summary": [
             "Bentuk DSL: check <jenis> uses <konvensi>; dengan jenis class, field, method, constant, local.",
             "Empat konvensi standar: PascalCase, camelCase, snake_case, UPPER_SNAKE_CASE.",
-            "Source C memuat 10 identifier: 5 valid, 5 tidak valid. Satu assignment dipakai untuk membuktikan pemakaian ulang tidak dihitung.",
+            "Source Java memuat 10 identifier: 5 valid, 5 tidak valid. Satu assignment dipakai untuk membuktikan pemakaian ulang tidak dihitung.",
             "Tidak ada aturan keyword atau duplikat. Varian ini paling dekat dengan pola soal simulasi 5 nomor.",
         ],
         "case_a": [
@@ -517,7 +517,7 @@ def susun_config():
         ],
         "regex_notes": [
             r"Tabel memakai ^...$ agar batas awal dan akhir terlihat. Di pipeline Python dipakai re.fullmatch sehingga penanda itu tidak perlu ditulis ulang.",
-            "Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu pascal_case dan camel_case memakai [A-Za-z0-9]* setelah huruf pertama.",
+            "Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan camelCase memakai [A-Za-z0-9]* setelah huruf pertama.",
             r"snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di akhir atau dua garis bawah berturut-turut ditolak.",
             "Pola hanya memeriksa bentuk. Reserved keyword dan duplikasi nama tidak dapat ditangkap regex konvensi; keduanya membutuhkan data lain (lihat varian 02).",
         ],
@@ -604,7 +604,7 @@ def susun_config():
         ],
         "files": [
             ["aturan.dsl", "Aturan DSL yang di-parse Lark."],
-            ["contoh.java", "Source code C yang di-parse Tree-sitter."],
+            ["contoh.java", "Source code Java yang di-parse Tree-sitter."],
             ["grammar.ebnf", "Jawaban tertulis Soal 2."],
             ["grammar.lark", "Jawaban praktik Soal 3 (grammar Lark)."],
             ["pipeline.py", "Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4)."],
@@ -624,11 +624,11 @@ def susun_config():
     configs.append({
         "folder": "02-kuis-keyword-duplikat",
         "slug": "02-kuis-keyword-duplikat",
-        "title": "02. Kuis Lanjutan: Konstanta, Keyword, Duplikat",
+        "title": "02. Kuis Keyword Duplikat",
         "summary": [
             "Memperluas DSL dari kuis terakhir: penamaan class, atribut, method, konstanta; larangan reserved keyword; larangan duplikat atribut per class.",
             "Bentuk DSL: check ... uses ..., forbid keyword for ..., forbid duplicate for ....",
-            "Source C: 11 identifier, 5 tidak valid. Nama return dan static ditolak karena kata kunci, deklarasi kedua harga ditolak karena duplikat.",
+            "Source Java: 11 identifier, 5 tidak valid. Nama return dan static ditolak karena kata kunci, deklarasi kedua harga ditolak karena duplikat.",
             "Uji tambahan contoh_tambahan.java memuat 15 identifier, 4 tidak valid: keyword return dan static, duplikat harga di class ProdukDuplikat, dan konstanta batasLulus.",
             "Pemeriksaan keyword dan duplikat tidak dapat dilakukan hanya dengan regex konvensi; keduanya butuh himpunan kata kunci dan konteks class.",
         ],
@@ -746,7 +746,7 @@ def susun_config():
         "pipeline_steps": [
             "Lark mem-parsing aturan.dsl menjadi tiga himpunan: kamus aturan, himpunan jenis yang dilarang memakai keyword, dan himpunan jenis yang diperiksa duplikat.",
             "Tree-sitter menelusuri contoh.java. Setiap kelas dicatat namanya; atribut dan konstanta membawa nama kelas sebagai konteks.",
-            "Interpreter memeriksa empat hal: pola konvensi, daftar kata kunci Java, dan kemunculan atribut per class.",
+            "Interpreter memeriksa tiga hal: pola konvensi, daftar kata kunci Java, dan kemunculan atribut per class.",
             "Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.",
             "Tabel dicetak beserta ringkasan duplikat; program mengembalikan kode keluar 1.",
         ],
@@ -794,7 +794,7 @@ def susun_config():
         ],
         "files": [
             ["aturan.dsl", "Aturan penamaan, larangan keyword, dan larangan duplikat."],
-            ["contoh.java", "Source C dengan keyword, duplikat, dan konstanta."],
+            ["contoh.java", "Source Java dengan keyword, duplikat, dan konstanta."],
             ["contoh_tambahan.java", "Source uji tambahan untuk lima contoh pengujian di Soal 5."],
             ["grammar.ebnf", "Jawaban tertulis Soal 2."],
             ["grammar.lark", "Grammar Lark untuk Soal 3."],
@@ -817,7 +817,7 @@ def susun_config():
         "title": "03. Java Lengkap: Banyak Jenis Deklarasi",
         "summary": [
             "Memeriksa 13 jenis identifier Java: annotation, interface, enum, enum_constant, record, class, type_parameter, field, constant, constructor, method, parameter, local.",
-            "Source C: 24 identifier, 8 tidak valid. Tree-sitter-java menyediakan node yang cukup untuk semuanya; fungsi ekstraksi yang dipetakan.",
+            "Source Java: 24 identifier, 8 tidak valid. Tree-sitter-java menyediakan node yang cukup untuk semuanya; fungsi ekstraksi yang dipetakan.",
             "Empat konvensi tetap sama. Pemetaan jenis: PascalCase untuk tipe/constructor/type parameter, camelCase untuk field/method/parameter, snake_case untuk local, UPPER_SNAKE_CASE untuk constant/enum_constant.",
             "Varian ini untuk berjaga-jaga bila bagian B/C memakai deklarasi Java yang lebih beragam.",
         ],
@@ -827,7 +827,7 @@ def susun_config():
             "ingin semua nama deklarasi itu diperiksa dengan aturan yang sama.",
         ],
         "case_b": [
-            "Source C memuat 13 jenis identifier. Empat konvensi standar dipakai; setiap jenis dipetakan ke satu konvensi "
+            "Source Java memuat 13 jenis identifier. Empat konvensi standar dipakai; setiap jenis dipetakan ke satu konvensi "
             "seperti tabel berikut. Parameter juga mencakup komponen record."
         ],
         "mapping": [
@@ -914,7 +914,7 @@ def susun_config():
             "                 if c.type == \"type_identifier\"), None)\n"
             "    tambah(hasil, \"type_parameter\", nama)",
         "pipeline_notes": [
-            "Total 24 identifier: 5 jenis tipe (annotation, interface, enum, record, class), 3 enum constant, 2 komponen record, 1 type parameter, 2 constant, 2 field, 1 constructor, 5 parameter, 2 method, dan 2 local. Semua baris ada di tabel hasil.",
+            "Total 24 identifier: 5 jenis tipe (annotation, interface, enum, record, class), 3 enum constant, 1 type parameter, 2 constant, 2 field, 1 constructor, 5 parameter (termasuk 2 komponen record), 3 method, dan 2 local. Semua baris ada di tabel hasil.",
             "Semua parameter method dan constructor ikut, bukan hanya nama method. Record component juga parameter.",
             "Satu nama method di interface (void cetak();) tetap method_declaration walau tanpa body.",
             "Kesalahan yang dilaporkan adalah kesalahan nama, bukan kesalahan sintaks Java.",
@@ -945,7 +945,7 @@ def susun_config():
         ],
         "files": [
             ["aturan.dsl", "13 aturan jenis -> konvensi."],
-            ["contoh.java", "Source C dengan banyak jenis deklarasi."],
+            ["contoh.java", "Source Java dengan banyak jenis deklarasi."],
             ["grammar.ebnf", "Jawaban tertulis Soal 2."],
             ["grammar.lark", "Grammar Lark untuk 13 jenis."],
             ["pipeline.py", "Ekstraksi Tree-sitter untuk 13 jenis dan interpreter."],
@@ -953,7 +953,7 @@ def susun_config():
             ["hasil.txt", "Keluaran asli: parse tree, CST, tabel 24 identifier."],
         ],
         "closing": [
-            "Gunakan varian ini bila source C memasukkan interface, enum, record, constructor, parameter, atau type parameter.",
+            "Gunakan varian ini bila source Java memasukkan interface, enum, record, constructor, parameter, atau type parameter.",
             "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata.",
         ],
     })
@@ -967,7 +967,7 @@ def susun_config():
         "summary": [
             "Logika sama dengan varian 01, tetapi sintaks DSL memakai periksa <jenis> pakai <konvensi>;.",
             "Nama jenis memakai bahasa Indonesia: class, atribut, method, konstanta, lokal. Nama konvensi tetap empat nama standar.",
-            "Source C perpustakaan: 10 identifier, 5 tidak valid.",
+            "Source Java perpustakaan: 10 identifier, 5 tidak valid.",
             "Varian ini melatih Soal 1 dan 2 saat token DSL berubah: token, regex, EBNF, grammar, dan pembaca aturan harus ikut berubah.",
         ],
         "case_a": [
@@ -1084,7 +1084,7 @@ def susun_config():
         ],
         "files": [
             ["aturan.dsl", "Aturan dengan sintaks periksa ... pakai ...."],
-            ["contoh.java", "Source C perpustakaan."],
+            ["contoh.java", "Source Java perpustakaan."],
             ["grammar.ebnf", "Jawaban tertulis Soal 2 versi periksa/pakai."],
             ["grammar.lark", "Grammar Lark Soal 3 versi periksa/pakai."],
             ["pipeline.py", "Ekstraksi Tree-sitter dan interpreter dengan jenis Indonesia."],
@@ -1105,7 +1105,7 @@ def susun_config():
         "title": "05. Konvensi Ketat: Tanpa Angka, Tanpa Kapital Berurutan",
         "summary": [
             "Empat konvensi tetap bernama PascalCase, camelCase, snake_case, UPPER_SNAKE_CASE, tetapi definisinya lebih ketat: tanpa angka, tanpa kapital berurutan.",
-            "Source C: 12 identifier, 7 tidak valid. Dua nama yang tampak wajar (kodeBarang2, RekapNILAI) ditolak.",
+            "Source Java: 12 identifier, 7 tidak valid. Dua nama yang tampak wajar (kodeBarang2, RekapNILAI) ditolak.",
             "Bentuk DSL dan jenisnya sama dengan varian 01 (check ... uses ...; class, field, method, constant, local).",
             "Varian ini melatih Soal 1 dan 2 saat aturan B mengubah isi regex, bukan mengubah bentuk syntax grammar.",
         ],
@@ -1210,7 +1210,7 @@ def susun_config():
         ],
         "files": [
             ["aturan.dsl", "Aturan jenis -> konvensi."],
-            ["contoh.java", "Source C untuk menguji batas konvensi ketat."],
+            ["contoh.java", "Source Java untuk menguji batas konvensi ketat."],
             ["grammar.ebnf", "Jawaban tertulis Soal 2 (bentuk sama dengan varian 01)."],
             ["grammar.lark", "Grammar Lark Soal 3."],
             ["pipeline.py", "Interpreter dengan POLA konvensi ketat."],
@@ -1231,7 +1231,7 @@ def susun_config():
         "title": "06. Uji dan Error: Komentar, Aturan Kurang, Aturan Ganda",
         "summary": [
             "Melatih Soal 5 dan ketahanan pipeline: komentar //, jenis tanpa aturan (DILEWATI), aturan ganda (ERROR), aturan rusak (ERROR), dan source Java rusak (ERROR).",
-            "Source C: 10 identifier, 4 tidak valid, 2 dilewati karena aturan local dihilangkan.",
+            "Source Java: 10 identifier, 4 tidak valid, 2 dilewati karena aturan local dihilangkan.",
             "Aturan ganda dan kesalahan sintaks DSL menghasilkan kode keluar 2; semua nama valid menghasilkan 0; ada pelanggaran menghasilkan 1.",
             "Komentar DSL menambah token KOMENTAR tetapi tidak mengubah parse tree karena diabaikan lexer.",
         ],
@@ -1315,7 +1315,7 @@ def susun_config():
             "    return 2\n"
             "# ...\n"
             "if root.has_error:\n"
-            "    print(\"ERROR: contoh.java tidak dapat diurai Tree-sitter\")\n"
+            "    print(f\"ERROR: {jalur_java.name} tidak dapat diurai Tree-sitter\")\n"
             "    return 2\n"
             "# ...\n"
             "if gaya is None:\n"
@@ -1350,7 +1350,7 @@ def susun_config():
         ],
         "files": [
             ["aturan.dsl", "Aturan contoh dengan komentar dan tanpa aturan local."],
-            ["contoh.java", "Source C yang sah."],
+            ["contoh.java", "Source Java yang sah."],
             ["contoh_rusak.java", "Source Java rusak untuk uji ERROR."],
             ["aturan_duplikat.dsl", "Aturan class ganda."],
             ["aturan_rusak.dsl", "Aturan tanpa titik koma."],

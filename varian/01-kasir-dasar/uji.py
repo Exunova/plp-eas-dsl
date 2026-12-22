@@ -23,7 +23,7 @@ def baca_tabel(keluaran):
     return baris
 
 
-def cek(nama, r, keluar_diharapkan, tidak_valid_diharapkan):
+def cek(nama, r, keluar_diharapkan, tidak_valid_diharapkan, jumlah_diharapkan):
     tabel = baca_tabel(r.stdout)
     nama_per_status = {}
     for _, _, nama_id, _, status in tabel:
@@ -31,6 +31,9 @@ def cek(nama, r, keluar_diharapkan, tidak_valid_diharapkan):
     salah = r.stderr.strip() or r.returncode != keluar_diharapkan
     if salah:
         print(f"GAGAL {nama}: kode keluar {r.returncode}, stderr {r.stderr!r}")
+        return False
+    if len(tabel) != jumlah_diharapkan:
+        print(f"GAGAL {nama}: {len(tabel)} identifier, harusnya {jumlah_diharapkan}")
         return False
     if nama_per_status.get("TIDAK VALID", []) != tidak_valid_diharapkan:
         print(f"GAGAL {nama}: tidak valid {nama_per_status.get('TIDAK VALID')}, "
@@ -49,7 +52,7 @@ def main():
     r = jalankan("aturan.dsl")
     lulus &= cek("aturan.dsl", r, 1, [
         "batasHarian", "NamaPelanggan", "totalBayar", "CetakStruk",
-        "rekap_transaksi"])
+        "rekap_transaksi"], 10)
     (HERE / "hasil.txt").write_text(
         "$ python pipeline.py aturan.dsl contoh.java\n"
         + r.stdout.rstrip() + f"\n(kode keluar {r.returncode})\n",
@@ -58,7 +61,7 @@ def main():
     r2 = jalankan("aturan_local_camel.dsl")
     lulus &= cek("aturan_local_camel.dsl", r2, 1, [
         "batasHarian", "NamaPelanggan", "total_bayar", "CetakStruk",
-        "rekap_transaksi"])
+        "rekap_transaksi"], 10)
     (HERE / "hasil_local_camel.txt").write_text(
         "$ python pipeline.py aturan_local_camel.dsl contoh.java\n"
         + r2.stdout.rstrip() + f"\n(kode keluar {r2.returncode})\n",
