@@ -19,6 +19,7 @@ Folder ini menyimpan bahan asli yang menjadi dasar simulasi di `varian/`.
 | `04-sintaks-alternatif` | Antisipasi token DSL yang berbeda dari tebakan simulasi. |
 | `05-konvensi-ketat` | Antisipasi definisi empat konvensi yang lebih ketat di bagian B. |
 | `06-uji-dan-error` | Antisipasi Soal 5 dan penanganan aturan kurang, aturan ganda, aturan rusak, source rusak. |
+| `07-lingkup-deklarasi` | Latihan starter mengenai class bersarang dan deklarasi tersembunyi: konstanta interface, for-each, try-with-resources, catch, lambda. Duplikat dihitung per lingkup. |
 
 Yang belum diketahui sampai ujian: isi sebenarnya bagian A (deskripsi kasus), B (empat konvensi dan
 aturan penamaan), C (potongan source code), dan teks resmi Soal 5. Karena itu semua varian memakai
