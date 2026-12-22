@@ -18,6 +18,6 @@
 18-prefix-dan-suffix: uji: LOLOS
 19-duplikat-konstanta: uji: LOLOS
 20-generik-dan-anotasi: uji: LOLOS
-PDF utama ok: Panduan_EAS_PLP_2B_Lengkap.pdf (3857051 byte)
+PDF utama ok: Panduan_EAS_PLP_2B_Lengkap.pdf (4052567 byte)
 Arsip PDF varian ok: 20 berkas
 SEMUA LOLOS

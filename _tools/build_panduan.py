@@ -2556,7 +2556,7 @@ def susun_config():
             ["FORBID", r"\bforbid\b", "forbid", "kata perintah larangan"],
             ["PREFIX", r"\bprefix\b", "prefix", "jenis larangan awalan"],
             ["SUFFIX", r"\bsuffix\b", "suffix", "jenis larangan akhiran"],
-            ["STRING", r"\"[^\"]*\"", '"m_"', "teks berkutip"],
+            ["STRING", r'"[A-Za-z0-9_]*"', '"m_"', "teks berkutip"],
             ["FOR", r"\bfor\b", "for", "penghubung larangan"],
             ["JENIS", r"\b(?:class|field|method)\b", "class", "jenis identifier"],
             ["GAYA", r"\b(?:PascalCase|camelCase|snake_case|UPPER_SNAKE_CASE)\b", "camelCase", "nama konvensi"],
@@ -2571,8 +2571,8 @@ def susun_config():
              'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
              'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
              'terpisah oleh interpreter.',
-             'STRING mengenali teks berkutip ganda; prefix dan suffix hanya berlaku untuk jenis yang disebut pada '
-             'perintah.',
+             'STRING mengenali teks berkutip ganda berisi huruf, angka, atau garis bawah; prefix dan suffix hanya '
+             'berlaku untuk jenis yang disebut pada perintah.',
              'Batas kata \\b mencegah FOR (\\bfor\\b) cocok pada awal forbid. Lexer memilih FORBID sebagai teks '
              'terpanjang.'],
         "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
@@ -2591,10 +2591,11 @@ def susun_config():
               'Larangan awalan untuk jenis yang disebut.'],
              ['larangan_suffix = "forbid" , "suffix" , string , "for" , jenis , ";" ;',
               'Larangan akhiran untuk jenis yang disebut.'],
-             ['string = \'"\' , { huruf | "_" } , \'"\' ;', 'Teks berkutip ganda tanpa tanda kutip di dalamnya.'],
+             ['string = \'"\' , { huruf | angka | "_" } , \'"\' ;', 'Teks berkutip ganda berisi huruf, angka, atau garis bawah.'],
              ['jenis = ... ; konvensi = ...', 'Daftar jenis dan nama konvensi.']],
-        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+        "ebnf_extra": ['program memakai perintah+ di Lark. Tanda + setara perintah , { perintah } pada EBNF.',
              'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'huruf adalah A-Z/a-z dan angka adalah 0-9; string hanya menerima huruf, angka, dan garis bawah.',
              'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
              'interpreter di Soal 4.'],
         "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
@@ -2712,7 +2713,7 @@ def susun_config():
              ['larangan_duplikat = "forbid" , "duplicate" , "for" , jenis , ";" ;',
               'Larangan duplikat untuk satu jenis.'],
              ['jenis = ... ; konvensi = ...', 'Daftar jenis dan nama konvensi.']],
-        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+        "ebnf_extra": ['program memakai perintah+ di Lark. Tanda + setara perintah , { perintah } pada EBNF.',
              'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
              'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
              'interpreter di Soal 4.'],

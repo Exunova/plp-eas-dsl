@@ -2,8 +2,11 @@
 program          = perintah , { perintah } ;
 perintah         = aturan | larangan_prefix | larangan_suffix ;
 aturan           = "check" , jenis , "uses" , konvensi , ";" ;
-larangan_prefix = "forbid" , "prefix" , string , "for" , jenis , ";" ;
-larangan_suffix = "forbid" , "suffix" , string , "for" , jenis , ";" ;
-string           = '"' , { huruf | "_" } , '"' ;
+larangan_prefix  = "forbid" , "prefix" , string , "for" , jenis , ";" ;
+larangan_suffix  = "forbid" , "suffix" , string , "for" , jenis , ";" ;
+string           = '"' , { huruf | angka | "_" } , '"' ;
 jenis            = "class" | "field" | "method" ;
-konvensi        = "PascalCase" | "camelCase" | "snake_case" | "UPPER_SNAKE_CASE" ;
+konvensi         = "PascalCase" | "camelCase" | "snake_case" | "UPPER_SNAKE_CASE" ;
+
+huruf            = "A" | "B" | "C" | ... | "Z" | "a" | "b" | "c" | ... | "z" ;
+angka            = "0" | "1" | "2" | ... | "9" ;
