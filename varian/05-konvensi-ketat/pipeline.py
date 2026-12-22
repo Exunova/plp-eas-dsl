@@ -99,7 +99,7 @@ def main():
     data = jalur_java.read_bytes()
     root = buat_parser_java().parse(data).root_node
     if root.has_error:
-        print("ERROR: contoh.java tidak dapat diurai Tree-sitter")
+        print(f"ERROR: {jalur_java.name} tidak dapat diurai Tree-sitter")
         return 2
 
     hasil = []

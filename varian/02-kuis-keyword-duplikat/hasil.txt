@@ -43,7 +43,7 @@ program
 TREE-SITTER CST
 (program (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))) (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))) (field_declaration type: (type_identifier) declarator: (variable_declarator name: (identifier))) (field_declaration type: (floating_point_type) declarator: (variable_declarator name: (identifier))) (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))))
 
-Baris | Jenis     | Nama          | Konvensi          | Status      | Keterangan
+Baris | Jenis     | Nama           | Konvensi          | Status      | Keterangan
 1     | class     | Class         | PascalCase        | VALID       | 
 2     | atribut   | return        | camelCase         | TIDAK VALID | kata kunci Java
 3     | method    | static        | camelCase         | TIDAK VALID | kata kunci Java

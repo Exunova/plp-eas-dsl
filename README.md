@@ -36,7 +36,7 @@ Ringkasan tertulis ada di [RINGKASAN_EBNF_REGEX.md](RINGKASAN_EBNF_REGEX.md).
 ```
 varian/<nama>/
   aturan.dsl                 aturan DSL
-  contoh.java                source code C
+  contoh.java                source code Java
   grammar.ebnf               jawaban tertulis Soal 2
   grammar.lark               jawaban praktik Soal 3
   pipeline.py                Lark + Tree-sitter + interpreter (Soal 3 dan 4)
@@ -85,9 +85,11 @@ yang memakai `return` dan `static` sebagai nama; ekstraksi deklarasi tetap berha
 
 ## Membangun ulang panduan
 
-1. Jalankan `_tools/verify_all.py` agar `hasil.txt` tiap varian terbaru.
+1. Jalankan `_tools/verify_all.py` agar `hasil.txt` tiap varian terbaru. Skrip ini gagal jika
+   `hasil.txt` berubah selama pengujian; commit berkas hasil yang baru lalu jalankan ulang.
 2. Bangun DOCX tiap varian dengan Python yang punya `python-docx`:
    `python _tools/build_panduan.py`.
 3. Ekspor enam DOCX ke PDF ke `_build/pdf_varian/`.
-4. Gabungkan dengan cover dan indeks memakai Python yang punya `pymupdf`:
+4. Gabungkan dengan cover dan indeks memakai Python yang punya `pymupdf` (tercantum di
+   `requirements.txt`):
    `python _tools/build_panduan_lengkap.py`. Hasilnya `Panduan_EAS_PLP_2B_Lengkap.pdf`.

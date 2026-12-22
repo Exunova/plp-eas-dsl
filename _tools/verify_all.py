@@ -44,6 +44,7 @@ def main():
             ok = False
             baris.append("GAGAL: berkas hilang " + ", ".join(hilang))
         hasil = folder / "hasil.txt"
+        sebelum = hasil.read_bytes() if hasil.exists() else None
         if hasil.exists():
             teks = hasil.read_text(encoding="utf-8")
             for kunci in ("PARSE TREE DSL (LARK)", "TREE-SITTER CST", "identifier,"):
@@ -59,6 +60,10 @@ def main():
                 baris.append("GAGAL uji: " + r.stdout.strip()[-500:] + r.stderr.strip()[-500:])
             else:
                 baris.append("uji: " + r.stdout.splitlines()[-1])
+            sesudah = hasil.read_bytes() if hasil.exists() else None
+            if sebelum != sesudah:
+                ok = False
+                baris.append("GAGAL: hasil.txt berubah saat uji; commit hasil.txt terbaru")
         print(folder.name + ": " + " | ".join(baris))
         catatan.append(folder.name + ": " + " | ".join(baris))
 
@@ -76,12 +81,13 @@ def main():
 
     arsip = BASE / "_build" / "pdf_varian"
     arsip_pdf = sorted(arsip.glob("Panduan_*.pdf")) if arsip.exists() else []
-    if len(arsip_pdf) != 6 or any(
+    if len(arsip_pdf) != len(folders) or any(
             not p.read_bytes().startswith(b"%PDF-") for p in arsip_pdf):
         ok = False
-        catatan.append(f"GAGAL: arsip PDF varian tidak lengkap ({len(arsip_pdf)})")
+        catatan.append(
+            f"GAGAL: arsip PDF varian tidak lengkap ({len(arsip_pdf)} dari {len(folders)})")
     else:
-        catatan.append("Arsip PDF varian ok: 6 berkas")
+        catatan.append(f"Arsip PDF varian ok: {len(arsip_pdf)} berkas")
 
     catatan.append("SEMUA LOLOS" if ok else "ADA KEGAGALAN")
     LAPORAN.write_text("\n".join(catatan) + "\n", encoding="utf-8")

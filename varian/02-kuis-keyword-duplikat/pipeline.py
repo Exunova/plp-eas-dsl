@@ -157,7 +157,7 @@ def main():
     data = jalur_java.read_bytes()
     root = buat_parser_java().parse(data).root_node
     if root.has_error:
-        print("ERROR: contoh.java tidak dapat diurai Tree-sitter")
+        print(f"ERROR: {jalur_java.name} tidak dapat diurai Tree-sitter")
         return 2
 
     daftar = []
@@ -170,7 +170,7 @@ def main():
     print("TREE-SITTER CST")
     print(root)
     print()
-    print(f"{'Baris':<5} | {'Jenis':<9} | {'Nama':<13} | {'Konvensi':<17} | "
+    print(f"{'Baris':<5} | {'Jenis':<9} | {'Nama':<14} | {'Konvensi':<17} | "
           f"{'Status':<11} | Keterangan")
     tidak_valid = 0
     for baris, jenis, nama, gaya, status, ket in hasil:
