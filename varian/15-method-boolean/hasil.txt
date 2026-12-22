@@ -1,0 +1,47 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    camelCase
+  aturan
+    check
+    method
+    uses
+    camelCase
+  aturan
+    check
+    parameter
+    uses
+    camelCase
+  aturan
+    check
+    local
+    uses
+    snake_case
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (method_declaration type: (boolean_type) name: (identifier) parameters: (formal_parameters (formal_parameter type: (integral_type) name: (identifier))) body: (block (return_statement (binary_expression left: (identifier) right: (decimal_integer_literal))))) (method_declaration type: (boolean_type) name: (identifier) parameters: (formal_parameters (formal_parameter type: (integral_type) name: (identifier))) body: (block (return_statement (binary_expression left: (identifier) right: (decimal_integer_literal))))) (method_declaration type: (boolean_type) name: (identifier) parameters: (formal_parameters (formal_parameter type: (integral_type) name: (identifier))) body: (block (return_statement (binary_expression left: (identifier) right: (decimal_integer_literal))))) (method_declaration type: (boolean_type) name: (identifier) parameters: (formal_parameters (formal_parameter type: (integral_type) name: (identifier))) body: (block (return_statement (binary_expression left: (identifier) right: (decimal_integer_literal))))) (method_declaration type: (integral_type) name: (identifier) parameters: (formal_parameters) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (return_statement (identifier)))))))
+
+Baris | Jenis     | Nama               | Konvensi          | Status      | Keterangan
+1     | class     | Pemeriksa          | PascalCase        | VALID       | 
+2     | method    | cekKosong          | camelCase         | TIDAK VALID | method boolean harus diawali is/has/can
+2     | parameter | jumlah             | camelCase         | VALID       | 
+5     | method    | isKosong           | camelCase         | VALID       | 
+5     | parameter | jumlah             | camelCase         | VALID       | 
+8     | method    | hasItem            | camelCase         | VALID       | 
+8     | parameter | jumlah             | camelCase         | VALID       | 
+11    | method    | canSimpan          | camelCase         | VALID       | 
+11    | parameter | jumlah             | camelCase         | VALID       | 
+14    | method    | hitungTotal        | camelCase         | VALID       | 
+15    | local     | total_item         | snake_case        | VALID       | 
+
+11 identifier, 1 tidak valid
+(kode keluar 1)

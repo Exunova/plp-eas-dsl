@@ -8,9 +8,9 @@ Kumpulan varian proyek untuk bersiap EAS PLP dengan tema DSL pemeriksa penamaan 
 Semua studi kasus A/B/C adalah karangan sendiri karena isi bagian A/B/C dari kertas ujian tidak
 diketahui. Setiap varian berdiri sendiri dan sudah diuji dengan Python, Lark, dan Tree-sitter.
 
-Panduan belajar utama ada dalam satu PDF 44 halaman:
+Panduan belajar utama ada dalam satu PDF 116 halaman:
 [Panduan_EAS_PLP_2B_Lengkap.pdf](<Panduan_EAS_PLP_2B_Lengkap.pdf>). Isinya sampul, daftar
-varian dengan nomor halaman, lalu tujuh bagian varian. PDF per varian tetap disimpan sebagai arsip
+varian dengan nomor halaman, lalu dua puluh bagian varian. PDF per varian tetap disimpan sebagai arsip
 di `_build/pdf_varian/`.
 
 Penekanan persiapan:
@@ -42,6 +42,19 @@ Semua bahan asli yang menjadi dasar simulasi ada di [konteks/README.md](konteks/
 | `varian/05-konvensi-ketat` | Empat konvensi ketat: tanpa angka, tanpa kapital berurutan | 12 identifier, 7 tidak valid | 27-31 |
 | `varian/06-uji-dan-error` | Komentar `//`, aturan kurang (`DILEWATI`), aturan ganda/rusak, source rusak | 10 identifier, 4 tidak valid, 2 dilewati | 32-36 |
 | `varian/07-lingkup-deklarasi` | Lingkup bersarang, konstanta interface, for-each, try-with-resources, catch, lambda, duplikat per lingkup | 32 identifier, 5 tidak valid; uji duplikat 11 identifier, 1 tidak valid | 37-44 |
+| `varian/08-package-dan-import` | Package dan import diabaikan; deklarasi tetap dibaca | 10 identifier, 5 tidak valid | 45-49 |
+| `varian/09-larangan-angka` | Semua konvensi tanpa angka | 11 identifier, 6 tidak valid | 50-54 |
+| `varian/10-panjang-minimum` | Nama minimal tiga karakter | 9 identifier, 5 tidak valid | 55-59 |
+| `varian/11-konstruktor-dan-parameter` | Konstruktor dan parameter method | 11 identifier, 3 tidak valid | 60-65 |
+| `varian/12-interface-dan-enum` | Interface, enum, enum_constant, field interface | 13 identifier, 2 tidak valid | 66-71 |
+| `varian/13-modifier-dan-konstanta` | Urutan modifier `static final` | 12 identifier, 1 tidak valid | 72-77 |
+| `varian/14-kata-kerja-method` | Method harus diawali kata kerja | 7 identifier, 2 tidak valid | 78-82 |
+| `varian/15-method-boolean` | Method boolean diawali is/has/can | 11 identifier, 1 tidak valid | 83-88 |
+| `varian/16-konvensi-campuran` | Konvensi per jenis dari DSL, bukan hardcode | 7 identifier, 2 tidak valid | 89-93 |
+| `varian/17-nama-satu-huruf` | Nama satu huruf dan akronim | 10 identifier, 3 tidak valid | 94-98 |
+| `varian/18-prefix-dan-suffix` | Larangan awalan dan akhiran nama | 6 identifier, 3 tidak valid | 99-104 |
+| `varian/19-duplikat-konstanta` | Duplikat constant per class | 6 identifier, 1 tidak valid | 105-110 |
+| `varian/20-generik-dan-anotasi` | Annotation, type_parameter, generic method | 11 identifier, 1 tidak valid | 111-116 |
 
 Ringkasan tertulis ada di [RINGKASAN_EBNF_REGEX.md](RINGKASAN_EBNF_REGEX.md).
 

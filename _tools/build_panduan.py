@@ -279,6 +279,32 @@ def konvensi_ketat():
     ]
 
 
+def konvensi_tanpa_angka():
+    return [
+        ["PascalCase",
+         "Diawali huruf kapital; sisanya huruf; tanpa angka dan tanpa garis bawah. Kapital berurutan boleh.",
+         r"^[A-Z][A-Za-z]*$", "RekapNilai", "Rekap2"],
+        ["camelCase",
+         "Diawali huruf kecil; sisanya huruf; tanpa angka dan tanpa garis bawah. Kapital berurutan boleh.",
+         r"^[a-z][A-Za-z]*$", "namaKasir", "jumlah2"],
+        ["snake_case",
+         "Huruf kecil, bagian dipisah satu garis bawah; tanpa angka.",
+         r"^[a-z]+(?:_[a-z]+)*$", "total_bayar", "total_2"],
+        ["UPPER_SNAKE_CASE",
+         "Huruf kapital, bagian dipisah satu garis bawah; tanpa angka.",
+         r"^[A-Z]+(?:_[A-Z]+)*$", "MAKS_NILAI", "BATAS2"],
+    ]
+
+
+def mapping_dari_aturan(jalur):
+    hasil = []
+    for baris in Path(jalur).read_text(encoding="utf-8").splitlines():
+        bagian = baris.strip().rstrip(";").split()
+        if len(bagian) == 4 and bagian[0] == "check" and bagian[2] == "uses":
+            hasil.append([bagian[1], bagian[3]])
+    return hasil
+
+
 def token_dasar(jenis_regex, jenis_contoh):
     return [
         ["CHECK", r"\bcheck\b", "check", "kata perintah"],
@@ -1557,6 +1583,1288 @@ def susun_config():
         ],
     })
 
+    # ---------------- Variant 08 ----------------
+    ebnf08 = (VAR / "08-package-dan-import" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "08-package-dan-import",
+        "slug": "08-package-dan-import",
+        "title": '08. Package dan Import',
+        "fokus": 'package/import diabaikan; deklarasi tetap dibaca',
+        "summary": ['Bentuk DSL: check ... uses ...; jenis class, field, method, constant, local.',
+             'Source Java memakai package, dua import, dua class, dan 10 identifier; 5 tidak valid.',
+             'package_declaration dan import_declaration bukan deklarasi bernama sehingga tidak muncul di tabel.'],
+        "case_a": ['Tim pengembang aplikasi akademik menulis kelas di dalam package dan memakai import. Parser Java harus tetap menemukan deklarasi class, field, constant, method, dan local tanpa menganggap package atau import sebagai identifier.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '08-package-dan-import' / "aturan.dsl"),
+        "extra_rules": [],
+        "b_notes": ['Hanya deklarasi bernama yang diperiksa. package dan import tidak punya nama identifier yang ikut '
+             'diperiksa.'],
+        "konvensi": konvensi_standar(),
+        "tokens": token_dasar(r"\b(?:class|field|method|constant|local)\b", "method"),
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan '
+             'camelCase memakai [A-Za-z0-9]* setelah huruf pertama.',
+             'snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, '
+             'atau dobel ditolak.'],
+        "ebnf": ebnf08,
+        "ebnf_notes": ebnf_notes_dasar(),
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.']}],
+        "kind_map": [['class', 'class_declaration, field name.'],
+             ['field', 'variable_declarator yang parent-nya field_declaration tanpa static+final.'],
+             ['method', 'method_declaration, field name.'],
+             ['constant', 'variable_declarator yang parent-nya field_declaration dengan static+final.'],
+             ['local', 'variable_declarator yang parent-nya local_variable_declaration.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'package_declaration dan import_declaration tidak punya handler, jadi tidak masuk hasil.',
+             'Kelas yang berada setelah package dan import tetap dibaca sebagai class_declaration.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan):\n    hasil = []\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil',
+        "pipeline_notes": ['Tabel memuat 10 identifier: 5 VALID dan 5 TIDAK VALID (batasLulus, NilaiAwal, totalNilai, CetakNilai, '
+             'dataSiswa).',
+             'Tidak ada baris untuk package akademik.nilai; maupun baris import.',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 5 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['batasLulus', 'BATAS_LULUS', 'constant wajib UPPER_SNAKE_CASE'],
+              ['NilaiAwal', 'nilaiAwal', 'field wajib camelCase'],
+              ['totalNilai', 'total_nilai', 'local wajib snake_case'],
+              ['CetakNilai', 'cetakNilai', 'method wajib camelCase'],
+              ['dataSiswa', 'DataSiswa', 'class wajib PascalCase']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['Tidak ada baris untuk package akademik.nilai; maupun baris import.']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi.'],
+             ['contoh.java', 'Source Java: package/import diabaikan; deklarasi tetap dibaca.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 10 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta package/import diabaikan; deklarasi tetap dibaca.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
+
+    # ---------------- Variant 09 ----------------
+    ebnf09 = (VAR / "09-larangan-angka" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "09-larangan-angka",
+        "slug": "09-larangan-angka",
+        "title": '09. Larangan Angka',
+        "fokus": 'semua konvensi tanpa angka',
+        "summary": ['Bentuk DSL: check ... uses ...; jenis class, field, method, constant, local.',
+             'Bagian B melarang angka di semua konvensi; Source Java memuat 11 identifier, 6 tidak valid.',
+             'Nama seperti Rekap2, BATAS2, dan total_2 ditolak walau hurufnya benar.'],
+        "case_a": ['Tim pengembang ingin melarang angka di seluruh nama identifier. Bentuk DSL dan jenisnya sama dengan varian 01, tetapi regex validasi nama ditulis ulang tanpa angka.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '09-larangan-angka' / "aturan.dsl"),
+        "extra_rules": [],
+        "b_notes": ['Semua konvensi menolak angka. Kapital berurutan tetap boleh untuk PascalCase dan camelCase.',
+             'Daftar konvensi tetap empat nama standar; yang berubah hanya regex validasinya.'],
+        "konvensi": konvensi_tanpa_angka(),
+        "tokens": token_dasar(r"\b(?:class|field|method|constant|local)\b", "field"),
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Semua pola menolak angka. Kapital berurutan tetap boleh untuk PascalCase dan camelCase.',
+             'PascalCase memakai ^[A-Z][A-Za-z]*$, camelCase ^[a-z][A-Za-z]*$, snake_case ^[a-z]+(?:_[a-z]+)*$, dan '
+             'UPPER_SNAKE_CASE ^[A-Z]+(?:_[A-Z]+)*$.',
+             'Semua pola menolak angka. Ekstraksi Tree-sitter tidak berubah; hanya POLA di pipeline.py yang berbeda dari '
+             'varian 01.'],
+        "ebnf": ebnf09,
+        "ebnf_notes": ebnf_notes_dasar(),
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.']}],
+        "kind_map": [['class', 'class_declaration, field name.'],
+             ['field', 'variable_declarator yang parent-nya field_declaration tanpa static+final.'],
+             ['method', 'method_declaration, field name.'],
+             ['constant', 'variable_declarator yang parent-nya field_declaration dengan static+final.'],
+             ['local', 'variable_declarator yang parent-nya local_variable_declaration.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'Struktur node Java sama dengan varian 01; perbedaan hanya pada regex interpreter.',
+             'Nama yang mengandung angka tetap diekstrak lalu ditolak saat pencocokan POLA.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan):\n    hasil = []\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil',
+        "pipeline_notes": ['Tabel memuat 11 identifier: 5 VALID dan 6 TIDAK VALID (Rekap2, BATAS2, jumlah2, hitung2, total_2, '
+             'rekap_baru2).',
+             'BATAS_HARIAN dan RekapBaru valid karena hanya memakai huruf.',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 6 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['Rekap2', 'Rekap', 'class tanpa angka'],
+              ['BATAS2', 'BATAS', 'constant tanpa angka'],
+              ['jumlah2', 'jumlah', 'field tanpa angka'],
+              ['hitung2', 'hitung', 'method tanpa angka'],
+              ['total_2', 'total', 'local tanpa angka'],
+              ['rekap_baru2', 'RekapBaru', 'class PascalCase tanpa angka']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['BATAS_HARIAN dan RekapBaru valid karena hanya memakai huruf.']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi.'],
+             ['contoh.java', 'Source Java: semua konvensi tanpa angka.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 11 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta semua konvensi tanpa angka.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
+
+    # ---------------- Variant 10 ----------------
+    ebnf10 = (VAR / "10-panjang-minimum" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "10-panjang-minimum",
+        "slug": "10-panjang-minimum",
+        "title": '10. Panjang Minimum',
+        "fokus": 'nama minimal tiga karakter',
+        "summary": ['Bentuk DSL: check ... uses ...; jenis class, field, method, constant, local.',
+             'Bagian B menambah syarat panjang nama minimal 3 karakter. Source Java memuat 9 identifier, 5 tidak valid.',
+             'Pemeriksaan panjang dilakukan interpreter setelah re.fullmatch, bukan di regex.'],
+        "case_a": ['Tim perpustakaan menambah syarat panjang nama minimal tiga karakter untuk semua jenis identifier. Pemeriksaan panjang dilakukan interpreter setelah pencocokan regex konvensi.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '10-panjang-minimum' / "aturan.dsl"),
+        "extra_rules": [],
+        "b_notes": ['Nama harus lolos regex konvensi dan memiliki panjang minimal 3 karakter. Huruf saja tidak cukup.',
+             'Batas panjang minimum didefinisikan di pipeline.py sebagai MIN_PANJANG = 3.'],
+        "konvensi": konvensi_standar(),
+        "tokens": token_dasar(r"\b(?:class|field|method|constant|local)\b", "field"),
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan '
+             'camelCase memakai [A-Za-z0-9]* setelah huruf pertama.',
+             'snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, '
+             'atau dobel ditolak.',
+             'Regex empat konvensi tetap standar. Panjang tidak diatur regex karena batas minimum adalah aturan semantik '
+             'tambahan.'],
+        "ebnf": ebnf10,
+        "ebnf_notes": ebnf_notes_dasar(),
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.']}],
+        "kind_map": [['class', 'class_declaration, field name. Semua jenis juga wajib minimal 3 karakter.'],
+             ['field',
+              'variable_declarator yang parent-nya field_declaration tanpa static+final. Semua jenis juga wajib minimal '
+              '3 karakter.'],
+             ['method', 'method_declaration, field name. Semua jenis juga wajib minimal 3 karakter.'],
+             ['constant',
+              'variable_declarator yang parent-nya field_declaration dengan static+final. Semua jenis juga wajib minimal '
+              '3 karakter.'],
+             ['local',
+              'variable_declarator yang parent-nya local_variable_declaration. Semua jenis juga wajib minimal 3 '
+              'karakter.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'Pemeriksaan panjang berada di periksa_semua(): len(x["nama"]) < MIN_PANJANG.',
+             'Semua node deklarasi tetap diekstrak seperti varian 01.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Setiap nama yang cocok regex juga diperiksa panjangnya: len(nama) >= MIN_PANJANG.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan):\n    hasil = []\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        if len(x["nama"]) < MIN_PANJANG:\n            alasan.append(f"kurang dari {MIN_PANJANG} karakter")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil',
+        "pipeline_notes": ['Tabel memuat 9 identifier: 4 VALID dan 5 TIDAK VALID (A, id, go, x, ab).',
+             'A, id, go, x, dan ab cocok dengan pola konvensinya tetapi ditolak karena kurang dari 3 karakter.',
+             'Nilai, hitungTotal, dan total_item valid.',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 5 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['A', 'Apl', 'class minimal 3 karakter'],
+              ['id', 'idBuku', 'field minimal 3 karakter'],
+              ['go', 'jalankan', 'method minimal 3 karakter'],
+              ['x', 'nilaiX', 'local minimal 3 karakter'],
+              ['ab', 'nilaiAb', 'local minimal 3 karakter']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['A, id, go, x, dan ab cocok dengan pola konvensinya tetapi ditolak karena kurang dari 3 karakter.',
+             'Nilai, hitungTotal, dan total_item valid.']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi.'],
+             ['contoh.java', 'Source Java: nama minimal tiga karakter.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 9 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta nama minimal tiga karakter.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
+
+    # ---------------- Variant 11 ----------------
+    ebnf11 = (VAR / "11-konstruktor-dan-parameter" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "11-konstruktor-dan-parameter",
+        "slug": "11-konstruktor-dan-parameter",
+        "title": '11. Konstruktor dan Parameter',
+        "fokus": 'constructor dan formal_parameter',
+        "summary": ['Bentuk DSL: check ... uses ...; jenis class, field, constant, constructor, method, parameter, local.',
+             'Source Java memuat 11 identifier, 3 tidak valid: parameter JumlahBonus, class akun, dan constructor akun.',
+             'constructor_declaration dan formal_parameter diambil dari CST Tree-sitter.'],
+        "case_a": ['Tim pengembang aplikasi keuangan ingin memeriksa nama constructor dan parameter method. Constructor mengikuti nama class (PascalCase); parameter mengikuti camelCase.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '11-konstruktor-dan-parameter' / "aturan.dsl"),
+        "extra_rules": [],
+        "b_notes": ['constructor adalah deklarasi tersendiri dan diperiksa PascalCase, sama seperti nama class.',
+             'parameter mencakup parameter method dan parameter constructor.'],
+        "konvensi": konvensi_standar(),
+        "tokens": token_dasar(r"\b(?:class|field|constant|constructor|method|parameter|local)\b", "constructor"),
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan '
+             'camelCase memakai [A-Za-z0-9]* setelah huruf pertama.',
+             'snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, '
+             'atau dobel ditolak.'],
+        "ebnf": ebnf11,
+        "ebnf_notes": ebnf_notes_dasar(),
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.']}],
+        "kind_map": [['class', 'class_declaration, field name.'],
+             ['field', 'variable_declarator yang parent-nya field_declaration tanpa static+final.'],
+             ['constant', 'variable_declarator yang parent-nya field_declaration dengan static+final.'],
+             ['constructor', 'constructor_declaration, field name.'],
+             ['method', 'method_declaration, field name.'],
+             ['parameter', 'formal_parameter, field name (termasuk komponen record dan lambda bertipe).'],
+             ['local', 'variable_declarator yang parent-nya local_variable_declaration.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'constructor_declaration diambil dari field name dan tidak sama dengan method_declaration.',
+             'formal_parameter adalah node terpisah di dalam formal_parameters.',
+             'Nama constructor pada class akun ikut diperiksa dan ditolak karena bukan PascalCase.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan):\n    hasil = []\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil',
+        "pipeline_notes": ['Tabel memuat 11 identifier: 8 VALID dan 3 TIDAK VALID (JumlahBonus, akun, akun).',
+             'Dua baris bernama akun adalah class akun dan constructor akun; keduanya tidak valid.',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 3 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['JumlahBonus (parameter)', 'jumlahBonus', 'parameter wajib camelCase'],
+              ['akun (class)', 'Akun', 'class wajib PascalCase'],
+              ['akun (constructor)', 'mengikuti nama class Akun', 'constructor wajib PascalCase']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['Dua baris bernama akun adalah class akun dan constructor akun; keduanya tidak valid.']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi.'],
+             ['contoh.java', 'Source Java: constructor dan formal_parameter.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 11 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta constructor dan formal_parameter.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
+
+    # ---------------- Variant 12 ----------------
+    ebnf12 = (VAR / "12-interface-dan-enum" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "12-interface-dan-enum",
+        "slug": "12-interface-dan-enum",
+        "title": '12. Interface dan Enum',
+        "fokus": 'interface, enum, enum_constant, field interface',
+        "summary": ['Bentuk DSL: check ... uses ...; jenis class, interface, enum, enum_constant, field, constant, method, '
+             'parameter, local.',
+             'Source Java memuat 13 identifier, 2 tidak valid: enum_constant selesai dan parameter NamaLaporan.',
+             'Field interface (constant_declaration) dibaca sebagai constant.'],
+        "case_a": ['Tim aplikasi akademik memakai interface dan enum. Field di interface otomatis static final sehingga dianggap constant; konstanta enum harus UPPER_SNAKE_CASE.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '12-interface-dan-enum' / "aturan.dsl"),
+        "extra_rules": [],
+        "b_notes": ['Field di interface, misalnya int MAKS_HALAMAN = 50;, otomatis static final di Java dan diperiksa sebagai '
+             'constant.',
+             'enum_constant adalah anggota enum dan diperiksa UPPER_SNAKE_CASE.'],
+        "konvensi": konvensi_standar(),
+        "tokens": token_dasar(r"\b(?:class|interface|enum|enum_constant|field|constant|method|parameter|local)\b", "enum_constant"),
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan '
+             'camelCase memakai [A-Za-z0-9]* setelah huruf pertama.',
+             'snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, '
+             'atau dobel ditolak.'],
+        "ebnf": ebnf12,
+        "ebnf_notes": ebnf_notes_dasar(),
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.']}],
+        "kind_map": [['class', 'class_declaration, field name.'],
+             ['interface', 'interface_declaration, field name.'],
+             ['enum', 'enum_declaration, field name.'],
+             ['enum_constant', 'enum_constant di dalam enum_body, field name.'],
+             ['field', 'variable_declarator yang parent-nya field_declaration tanpa static+final.'],
+             ['constant',
+              'variable_declarator yang parent-nya field_declaration dengan static+final, atau variable_declarator di '
+              'dalam constant_declaration (field interface).'],
+             ['method', 'method_declaration, field name.'],
+             ['parameter', 'formal_parameter, field name (termasuk komponen record dan lambda bertipe).'],
+             ['local', 'variable_declarator yang parent-nya local_variable_declaration.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'Field interface memakai node constant_declaration, bukan field_declaration.',
+             'enum_constant berada di dalam enum_body dan memiliki field name.',
+             'Method interface void cetak(String judul); tetap method_declaration walau tanpa body, dan parameternya '
+             'ikut diperiksa.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan):\n    hasil = []\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil',
+        "pipeline_notes": ['Tabel memuat 13 identifier: 11 VALID dan 2 TIDAK VALID (selesai, NamaLaporan).',
+             'MAKS_HALAMAN muncul sebagai constant dan VALID.',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 2 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['selesai', 'SELESAI', 'enum_constant wajib UPPER_SNAKE_CASE'],
+              ['NamaLaporan', 'namaLaporan', 'parameter wajib camelCase']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['MAKS_HALAMAN muncul sebagai constant dan VALID.']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi.'],
+             ['contoh.java', 'Source Java: interface, enum, enum_constant, field interface.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 13 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta interface, enum, enum_constant, field interface.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
+
+    # ---------------- Variant 13 ----------------
+    ebnf13 = (VAR / "13-modifier-dan-konstanta" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "13-modifier-dan-konstanta",
+        "slug": "13-modifier-dan-konstanta",
+        "title": '13. Modifier dan Konstanta',
+        "fokus": 'urutan modifier static final',
+        "summary": ['Bentuk DSL: check ... uses ...; jenis class, field, constant, method, local.',
+             'Source Java memuat 12 identifier, 1 tidak valid: batasKecil.',
+             'static final, final static, public static final, dan protected static final semuanya constant.'],
+        "case_a": ['Tim bank ingin memastikan konstanta dikenali dari kombinasi modifier static dan final tanpa peduli urutannya. Modifier lain seperti public, protected, dan private tidak mengubah jenis.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '13-modifier-dan-konstanta' / "aturan.dsl"),
+        "extra_rules": [],
+        "b_notes": ['Constant adalah field dengan kedua modifier static dan final, dalam urutan apa pun.',
+             'Field dengan hanya static atau hanya final tetap field, bukan constant.'],
+        "konvensi": konvensi_standar(),
+        "tokens": token_dasar(r"\b(?:class|field|constant|method|local)\b", "field"),
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan '
+             'camelCase memakai [A-Za-z0-9]* setelah huruf pertama.',
+             'snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, '
+             'atau dobel ditolak.'],
+        "ebnf": ebnf13,
+        "ebnf_notes": ebnf_notes_dasar(),
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.']}],
+        "kind_map": [['class', 'class_declaration, field name.'],
+             ['field', 'variable_declarator yang parent-nya field_declaration tanpa static+final.'],
+             ['constant', 'variable_declarator yang parent-nya field_declaration dengan static+final.'],
+             ['method', 'method_declaration, field name.'],
+             ['local', 'variable_declarator yang parent-nya local_variable_declaration.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'Pengecekan modifier memakai himpunan {"static", "final"} <= kata, jadi urutan final static tidak '
+             'berpengaruh.',
+             'Modifier lain seperti public, protected, dan private ikut di himpunan tetapi tidak memengaruhi keputusan.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan):\n    hasil = []\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil',
+        "pipeline_notes": ['Tabel memuat 12 identifier: 11 VALID dan 1 TIDAK VALID (batasKecil).',
+             'MIN_DATA, NAMA_BANK, dan BATAS_WAKTU valid sebagai constant; hitunganStatic, nilaiTetap, jumlah, dan '
+             'nilaiBiasa valid sebagai field.',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 1 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['batasKecil', 'BATAS_KECIL', 'constant wajib UPPER_SNAKE_CASE']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['MIN_DATA, NAMA_BANK, dan BATAS_WAKTU valid sebagai constant; hitunganStatic, nilaiTetap, jumlah, dan '
+             'nilaiBiasa valid sebagai field.']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi.'],
+             ['contoh.java', 'Source Java: urutan modifier static final.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 12 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta urutan modifier static final.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
+
+    # ---------------- Variant 14 ----------------
+    ebnf14 = (VAR / "14-kata-kerja-method" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "14-kata-kerja-method",
+        "slug": "14-kata-kerja-method",
+        "title": '14. Kata Kerja Method',
+        "fokus": 'method harus diawali kata kerja',
+        "summary": ['Bentuk DSL: check ... uses ...; jenis class, field, method, local.',
+             'Bagian B mewajibkan method diawali kata kerja yang dikenal dan tetap camelCase.',
+             'Source Java memuat 7 identifier, 2 tidak valid: method jumlahHalaman dan GetJudul.'],
+        "case_a": ['Tim pengembang ingin nama method diawali kata kerja yang dikenal: get, set, hitung, simpan, ambil, cetak, tampil, proses, periksa, buat, hapus, ubah. Nama method tetap harus camelCase.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '14-kata-kerja-method' / "aturan.dsl"),
+        "extra_rules": [],
+        "b_notes": ['Daftar kata kerja KATA_KERJA ada di pipeline.py. Setelah kata kerja harus mengikuti huruf kapital atau '
+             'akhir nama.',
+             'Aturan kata kerja hanya berlaku untuk jenis method; field dan local tidak diperiksa.'],
+        "konvensi": konvensi_standar(),
+        "tokens": token_dasar(r"\b(?:class|field|method|local)\b", "method"),
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan '
+             'camelCase memakai [A-Za-z0-9]* setelah huruf pertama.',
+             'snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, '
+             'atau dobel ditolak.',
+             'Pola nama method tetap ^[a-z][A-Za-z0-9]*$. Aturan kata kerja diperiksa terpisah dengan KATA_KERJA_POLA.'],
+        "ebnf": ebnf14,
+        "ebnf_notes": ebnf_notes_dasar(),
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.']}],
+        "kind_map": [['class', 'class_declaration, field name.'],
+             ['field', 'variable_declarator yang parent-nya field_declaration tanpa static+final.'],
+             ['method', 'method_declaration, field name; nama harus diawali kata kerja di KATA_KERJA.'],
+             ['local', 'variable_declarator yang parent-nya local_variable_declaration.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'KATA_KERJA_POLA = ^(?:get|set|hitung|...)(?:[A-Z]|$) sehingga hitungTotal cocok, sedangkan jumlahHalaman '
+             'tidak.',
+             'Method GetJudul gagal pada dua alasan: tidak camelCase dan tidak diawali kata kerja huruf kecil.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Setiap method diperiksa terhadap KATA_KERJA_POLA setelah lolos regex camelCase.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan):\n    hasil = []\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        if (x["jenis"] == "method"\n                and not re.match(KATA_KERJA_POLA, x["nama"])):\n            alasan.append("tidak diawali kata kerja")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil',
+        "pipeline_notes": ['Tabel memuat 7 identifier: 5 VALID dan 2 TIDAK VALID (jumlahHalaman, GetJudul).',
+             'hitungTotal dan tampilJudul valid; field jumlahHalaman valid.',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 2 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['jumlahHalaman (method)', 'hitungJumlahHalaman', 'method harus diawali kata kerja'],
+              ['GetJudul', 'getJudul', 'method wajib camelCase dan diawali kata kerja']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['hitungTotal dan tampilJudul valid; field jumlahHalaman valid.']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi.'],
+             ['contoh.java', 'Source Java: method harus diawali kata kerja.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 7 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta method harus diawali kata kerja.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
+
+    # ---------------- Variant 15 ----------------
+    ebnf15 = (VAR / "15-method-boolean" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "15-method-boolean",
+        "slug": "15-method-boolean",
+        "title": '15. Method Boolean',
+        "fokus": 'method boolean diawali is/has/can',
+        "summary": ['Bentuk DSL: check ... uses ...; jenis class, field, method, parameter, local.',
+             'Method bertipe boolean harus diawali is, has, atau can. Source Java memuat 11 identifier, 1 tidak valid.',
+             'Method bertipe selain boolean, misalnya int hitungTotal(), tidak diperiksa aturan ini.'],
+        "case_a": ['Tim pengembang menetapkan method bertipe boolean harus diawali is, has, atau can. Method bertipe lain tetap camelCase biasa.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '15-method-boolean' / "aturan.dsl"),
+        "extra_rules": [],
+        "b_notes": ['Tipe kembalian boolean dibaca dari field type pada method_declaration.',
+             'Jika tipe boolean, nama harus cocok ^(?:is|has|can)(?:[A-Z]|$).'],
+        "konvensi": konvensi_standar(),
+        "tokens": token_dasar(r"\b(?:class|field|method|parameter|local)\b", "method"),
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan '
+             'camelCase memakai [A-Za-z0-9]* setelah huruf pertama.',
+             'snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, '
+             'atau dobel ditolak.',
+             'Pola nama tetap camelCase. Aturan is/has/can diperiksa terpisah hanya untuk method bertipe boolean_type.'],
+        "ebnf": ebnf15,
+        "ebnf_notes": ebnf_notes_dasar(),
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.']}],
+        "kind_map": [['class', 'class_declaration, field name.'],
+             ['field', 'variable_declarator yang parent-nya field_declaration tanpa static+final.'],
+             ['method', 'method_declaration, field name; field type boolean_type dipakai untuk aturan is/has/can.'],
+             ['parameter', 'formal_parameter, field name (termasuk komponen record dan lambda bertipe).'],
+             ['local', 'variable_declarator yang parent-nya local_variable_declaration.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'Node method_declaration menyimpan tipe kembalian di field type; boolean_type menandai method boolean.',
+             'Parameter jumlah muncul empat kali (satu per method) dan semuanya VALID.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Method bertipe boolean_type diperiksa harus diawali is, has, atau can.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan):\n    hasil = []\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        if (x["jenis"] == "method" and x.get("boolean")\n                and not re.match(r"^(?:is|has|can)(?:[A-Z]|$)", x["nama"])):\n            alasan.append("method boolean harus diawali is/has/can")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil',
+        "pipeline_notes": ['Tabel memuat 11 identifier: 10 VALID dan 1 TIDAK VALID (cekKosong).',
+             'isKosong, hasItem, dan canSimpan VALID; cekKosong TIDAK VALID karena tidak diawali is/has/can.',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 1 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['cekKosong', 'isKosong', 'method boolean harus diawali is/has/can']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['isKosong, hasItem, dan canSimpan VALID; cekKosong TIDAK VALID karena tidak diawali is/has/can.']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi.'],
+             ['contoh.java', 'Source Java: method boolean diawali is/has/can.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 11 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta method boolean diawali is/has/can.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
+
+    # ---------------- Variant 16 ----------------
+    ebnf16 = (VAR / "16-konvensi-campuran" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "16-konvensi-campuran",
+        "slug": "16-konvensi-campuran",
+        "title": '16. Konvensi Campuran',
+        "fokus": 'konvensi per jenis dari DSL, bukan hardcode',
+        "summary": ['Bentuk DSL: check ... uses ...; jenis class, field, method, constant, local.',
+             'aturan.dsl memetakan method ke snake_case dan local ke camelCase.',
+             'Source Java memuat 7 identifier, 2 tidak valid: total_baris dan HitungTotal.'],
+        "case_a": ['Tim developer menukar konvensi method dan local untuk membuktikan interpreter membaca aturan DSL per jenis, bukan nama konvensi yang biasa dipakai. Method memakai snake_case dan local memakai camelCase.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '16-konvensi-campuran' / "aturan.dsl"),
+        "extra_rules": [],
+        "b_notes": ['Konvensi ditentukan hanya oleh baris aturan.dsl untuk tiap jenis, bukan nama jenis.',
+             'method memakai snake_case dan local memakai camelCase pada contoh ini.'],
+        "konvensi": konvensi_standar(),
+        "tokens": token_dasar(r"\b(?:class|field|method|constant|local)\b", "method"),
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan '
+             'camelCase memakai [A-Za-z0-9]* setelah huruf pertama.',
+             'snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, '
+             'atau dobel ditolak.'],
+        "ebnf": ebnf16,
+        "ebnf_notes": ebnf_notes_dasar(),
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.']}],
+        "kind_map": [['class', 'class_declaration, field name.'],
+             ['field', 'variable_declarator yang parent-nya field_declaration tanpa static+final.'],
+             ['method', 'method_declaration, field name.'],
+             ['constant', 'variable_declarator yang parent-nya field_declaration dengan static+final.'],
+             ['local', 'variable_declarator yang parent-nya local_variable_declaration.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'Interpreter memakai aturan.get(x["jenis"]), sehingga konvensi yang tidak lazim tetap diikuti.',
+             'Tidak ada perubahan ekstraksi; yang berubah hanya isi aturan.dsl.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Konvensi yang dipakai adalah pasangan jenis -> konvensi dari aturan.dsl, bukan nama jenis.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan):\n    hasil = []\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil',
+        "pipeline_notes": ['Tabel memuat 7 identifier: 5 VALID dan 2 TIDAK VALID (total_baris, HitungTotal).',
+             'hitung_total VALID sebagai method snake_case; totalBaris VALID sebagai local camelCase.',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 2 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['total_baris (local)', 'totalBaris', 'local pada varian ini wajib camelCase'],
+              ['HitungTotal (method)', 'hitung_total', 'method pada varian ini wajib snake_case']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['hitung_total VALID sebagai method snake_case; totalBaris VALID sebagai local camelCase.']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi.'],
+             ['contoh.java', 'Source Java: konvensi per jenis dari DSL, bukan hardcode.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 7 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta konvensi per jenis dari DSL, bukan hardcode.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
+
+    # ---------------- Variant 17 ----------------
+    ebnf17 = (VAR / "17-nama-satu-huruf" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "17-nama-satu-huruf",
+        "slug": "17-nama-satu-huruf",
+        "title": '17. Nama Satu Huruf',
+        "fokus": 'nama satu huruf dan akronim',
+        "summary": ['Bentuk DSL: check ... uses ...; jenis class, field, method, local.',
+             'Menguji nama satu huruf (A, x, i) dan akronim (AB, RekapNILAI, urlPath).',
+             'Source Java memuat 10 identifier, 3 tidak valid: X, Y, Z.'],
+        "case_a": ['Tim pengembang menguji nama batas: satu huruf (A, x, i) dan akronim (AB, RekapNILAI). Aturan standar mengizinkan nama satu kata dan kapital berurutan.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '17-nama-satu-huruf' / "aturan.dsl"),
+        "extra_rules": [],
+        "b_notes": ['Nama satu huruf kapital valid untuk PascalCase (class A, class AB) tetapi tidak valid untuk camelCase '
+             '(field X) atau snake_case (local Z).',
+             'Kapital berurutan dan akronim diperbolehkan pada pola standar.'],
+        "konvensi": konvensi_standar(),
+        "tokens": token_dasar(r"\b(?:class|field|method|local)\b", "field"),
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan '
+             'camelCase memakai [A-Za-z0-9]* setelah huruf pertama.',
+             'snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, '
+             'atau dobel ditolak.',
+             'Pola standar tidak membatasi panjang nama. Huruf awal menentukan validitas: PascalCase menerima A, '
+             'camelCase dan snake_case menolak huruf kapital di awal.'],
+        "ebnf": ebnf17,
+        "ebnf_notes": ebnf_notes_dasar(),
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.']}],
+        "kind_map": [['class', 'class_declaration, field name.'],
+             ['field', 'variable_declarator yang parent-nya field_declaration tanpa static+final.'],
+             ['method', 'method_declaration, field name.'],
+             ['local', 'variable_declarator yang parent-nya local_variable_declaration.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'Semua nama tetap diekstrak; valid atau tidak ditentukan oleh POLA dan aturan jenisnya.',
+             'RekapNILAI VALID pada aturan standar karena [A-Za-z0-9]* menerima huruf kapital berurutan.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan):\n    hasil = []\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil',
+        "pipeline_notes": ['Tabel memuat 10 identifier: 7 VALID dan 3 TIDAK VALID (X, Y, Z).',
+             'Class A, class AB, dan class RekapNILAI VALID; field X, method Y, dan local Z TIDAK VALID.',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 3 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['X', 'x', 'field wajib camelCase'],
+              ['Y', 'y', 'method wajib camelCase'],
+              ['Z', 'z', 'local wajib snake_case']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['Class A, class AB, dan class RekapNILAI VALID; field X, method Y, dan local Z TIDAK VALID.']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi.'],
+             ['contoh.java', 'Source Java: nama satu huruf dan akronim.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 10 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta nama satu huruf dan akronim.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
+
+    # ---------------- Variant 18 ----------------
+    ebnf18 = (VAR / "18-prefix-dan-suffix" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "18-prefix-dan-suffix",
+        "slug": "18-prefix-dan-suffix",
+        "title": '18. Prefix dan Suffix',
+        "fokus": 'larangan awalan dan akhiran nama',
+        "summary": ['Bentuk DSL: check ... uses ..., forbid prefix "m_" for field;, forbid suffix "Impl" for class;.',
+             'Jenis class, field, method. Source Java memuat 6 identifier, 3 tidak valid.',
+             'Nama field m_jumlahBarang ditolak oleh regex camelCase sekaligus larangan awalan m_.'],
+        "case_a": ['Tim pengembang ingin melarang prefix m_ pada field dan suffix Impl pada class tanpa mengubah regex konvensi. DSL ditambah dua perintah bertipe teks berkutip.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '18-prefix-dan-suffix' / "aturan.dsl"),
+        "extra_rules": [['forbid prefix "m_" for field;', 'Tolak nama field yang dimulai dengan m_.'],
+             ['forbid suffix "Impl" for class;', 'Tolak nama class yang diakhiri Impl.']],
+        "b_notes": ['Prefix dan suffix ditulis di antara tanda kutip ganda dan diperiksa dengan startswith/endswith.',
+             'Larangan hanya berlaku untuk jenis yang disebut pada perintahnya.'],
+        "konvensi": konvensi_standar(),
+        "tokens": [
+            ["CHECK", r"\bcheck\b", "check", "kata perintah"],
+            ["USES", r"\buses\b", "uses", "penghubung"],
+            ["FORBID", r"\bforbid\b", "forbid", "kata perintah larangan"],
+            ["PREFIX", r"\bprefix\b", "prefix", "jenis larangan awalan"],
+            ["SUFFIX", r"\bsuffix\b", "suffix", "jenis larangan akhiran"],
+            ["STRING", r"\"[^\"]*\"", '"m_"', "teks berkutip"],
+            ["FOR", r"\bfor\b", "for", "penghubung larangan"],
+            ["JENIS", r"\b(?:class|field|method)\b", "class", "jenis identifier"],
+            ["GAYA", r"\b(?:PascalCase|camelCase|snake_case|UPPER_SNAKE_CASE)\b", "camelCase", "nama konvensi"],
+            ["SEMICOLON", ";", ";", "penutup perintah"],
+            ["WHITESPACE", r"\s+", "spasi/baris baru", "diabaikan lexer"],
+        ],
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.',
+             'STRING mengenali teks berkutip ganda; prefix dan suffix hanya berlaku untuk jenis yang disebut pada '
+             'perintah.',
+             'Batas kata \\b mencegah FOR (\\bfor\\b) cocok pada awal forbid. Lexer memilih FORBID sebagai teks '
+             'terpanjang.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan '
+             'camelCase memakai [A-Za-z0-9]* setelah huruf pertama.',
+             'snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, '
+             'atau dobel ditolak.'],
+        "ebnf": ebnf18,
+        "ebnf_notes": [['program = perintah , { perintah } ;',
+              'Minimal satu perintah; setiap perintah adalah aturan, larangan_prefix, atau larangan_suffix.'],
+             ['perintah = aturan | larangan_prefix | larangan_suffix ;',
+              'Tiga bentuk perintah yang boleh ditulis pengguna.'],
+             ['aturan = "check" , jenis , "uses" , konvensi , ";" ;', 'Pemetaan satu jenis ke satu konvensi.'],
+             ['larangan_prefix = "forbid" , "prefix" , string , "for" , jenis , ";" ;',
+              'Larangan awalan untuk jenis yang disebut.'],
+             ['larangan_suffix = "forbid" , "suffix" , string , "for" , jenis , ";" ;',
+              'Larangan akhiran untuk jenis yang disebut.'],
+             ['string = \'"\' , { huruf | "_" } , \'"\' ;', 'Teks berkutip ganda tanpa tanda kutip di dalamnya.'],
+             ['jenis = ... ; konvensi = ...', 'Daftar jenis dan nama konvensi.']],
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.',
+                        'forbid prefix "m_" field; juga gagal karena kata for wajib ada sebelum jenis.']},
+             {'jenis': 'paragraf', 'text': 'Benar: forbid prefix "m_" for field;'},
+             {'jenis': 'kode', 'text': 'forbid prefix "m_" for field;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari larangan_prefix: FORBID PREFIX STRING FOR JENIS SEMICOLON.',
+                        'STRING adalah teks berkutip m_ dan JENIS adalah field.']}],
+        "kind_map": [['class', 'class_declaration, field name.'],
+             ['field', 'variable_declarator yang parent-nya field_declaration tanpa static+final.'],
+             ['method', 'method_declaration, field name.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'Prefix dan suffix diperiksa di interpreter setelah ekstraksi Tree-sitter.',
+             'Field m_jumlahBarang mendapat dua alasan: tidak sesuai camelCase dan awalan m_.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi dan perintah larangan tambahan.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Setiap nama diperiksa terhadap daftar prefix dan suffix yang dilarang untuk jenisnya.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan, cek_prefix, cek_suffix):\n    hasil = []\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        for teks, jenis in cek_prefix:\n            if x["jenis"] == jenis and x["nama"].startswith(teks):\n                alasan.append(f"awalan {teks}")\n        for teks, jenis in cek_suffix:\n            if x["jenis"] == jenis and x["nama"].endswith(teks):\n                alasan.append(f"akhiran {teks}")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil',
+        "pipeline_notes": ['Tabel memuat 6 identifier: 3 VALID dan 3 TIDAK VALID (GudangImpl, m_jumlahBarang, m_stok).',
+             'GudangImpl ditolak karena akhiran Impl; m_jumlahBarang dan m_stok ditolak karena awalan m_ dan pola '
+             'camelCase.',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 3 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['GudangImpl', 'Gudang', 'class dilarang berakhiran Impl'],
+              ['m_jumlahBarang', 'jumlahBarang', 'field dilarang berawalan m_'],
+              ['m_stok', 'stok', 'field dilarang berawalan m_']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['GudangImpl ditolak karena akhiran Impl; m_jumlahBarang dan m_stok ditolak karena awalan m_ dan pola '
+             'camelCase.']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi. Ditambah larangan prefix/suffix.'],
+             ['contoh.java', 'Source Java: larangan awalan dan akhiran nama.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 6 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta larangan awalan dan akhiran nama.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
+
+    # ---------------- Variant 19 ----------------
+    ebnf19 = (VAR / "19-duplikat-konstanta" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "19-duplikat-konstanta",
+        "slug": "19-duplikat-konstanta",
+        "title": '19. Duplikat Konstanta',
+        "fokus": 'duplikat constant per class',
+        "summary": ['Bentuk DSL: check ... uses ... dan forbid duplicate for constant;.',
+             'Jenis class, field, constant, method. Source Java memuat 6 identifier, 1 tidak valid.',
+             'MAKS_HARGA kedua di class Produk TIDAK VALID; MAKS_HARGA di class Lain VALID.'],
+        "case_a": ['Tim pengembang ingin mendeteksi konstanta bernama sama yang dideklarasikan dua kali dalam class yang sama. Konstanta dengan nama sama di class berbeda tetap boleh.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '19-duplikat-konstanta' / "aturan.dsl"),
+        "extra_rules": [['forbid duplicate for constant;',
+              'Tolak kemunculan kedua dan berikutnya dari constant bernama sama dalam satu lingkup class.']],
+        "b_notes": ['Duplikat dihitung dengan kunci (lingkup, nama) dan hanya untuk jenis yang disebut di perintah forbid '
+             'duplicate.',
+             'contoh.java sengaja tidak dapat dikompilasi karena mendeklarasikan MAKS_HARGA dua kali di class Produk.'],
+        "konvensi": konvensi_standar(),
+        "tokens": [
+            ["CHECK", r"\bcheck\b", "check", "kata perintah"],
+            ["USES", r"\buses\b", "uses", "penghubung"],
+            ["FORBID", r"\bforbid\b", "forbid", "kata perintah larangan"],
+            ["DUPLICATE", r"\bduplicate\b", "duplicate", "jenis larangan duplikat"],
+            ["FOR", r"\bfor\b", "for", "penghubung larangan"],
+            ["JENIS", r"\b(?:class|field|constant|method)\b", "constant", "jenis identifier"],
+            ["GAYA", r"\b(?:PascalCase|camelCase|snake_case|UPPER_SNAKE_CASE)\b", "camelCase", "nama konvensi"],
+            ["SEMICOLON", ";", ";", "penutup perintah"],
+            ["WHITESPACE", r"\s+", "spasi/baris baru", "diabaikan lexer"],
+        ],
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.',
+             'Batas kata \\b mencegah FOR (\\bfor\\b) cocok pada awal forbid. Lexer memilih FORBID sebagai teks '
+             'terpanjang.',
+             'forbid duplicate for constant; menyimpan constant ke himpunan jenis yang diperiksa duplikatnya.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan '
+             'camelCase memakai [A-Za-z0-9]* setelah huruf pertama.',
+             'snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, '
+             'atau dobel ditolak.'],
+        "ebnf": ebnf19,
+        "ebnf_notes": [['program = perintah , { perintah } ;',
+              'Minimal satu perintah; setiap perintah adalah aturan atau larangan_duplikat.'],
+             ['perintah = aturan | larangan_duplikat ;', 'Dua bentuk perintah yang boleh ditulis pengguna.'],
+             ['aturan = "check" , jenis , "uses" , konvensi , ";" ;', 'Pemetaan satu jenis ke satu konvensi.'],
+             ['larangan_duplikat = "forbid" , "duplicate" , "for" , jenis , ";" ;',
+              'Larangan duplikat untuk satu jenis.'],
+             ['jenis = ... ; konvensi = ...', 'Daftar jenis dan nama konvensi.']],
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.',
+                        'forbid duplicate constant; juga gagal karena kata for wajib ada sebelum jenis.']},
+             {'jenis': 'paragraf', 'text': 'Benar: forbid duplicate for constant;'},
+             {'jenis': 'kode', 'text': 'forbid duplicate for constant;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari larangan_duplikat: FORBID DUPLICATE FOR JENIS SEMICOLON.',
+                        'JENIS adalah constant, sehingga constant bernama sama dalam satu lingkup ditolak.']}],
+        "kind_map": [['class', 'class_declaration, field name.'],
+             ['field', 'variable_declarator yang parent-nya field_declaration tanpa static+final.'],
+             ['constant', 'variable_declarator yang parent-nya field_declaration dengan static+final.'],
+             ['method', 'method_declaration, field name.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'Duplikat constant dihitung per (lingkup, nama) setelah constant_declaration dibaca.',
+             'Class Produk dan class Lain punya lingkup berbeda, jadi MAKS_HARGA di Lain tidak dianggap duplikat.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi dan perintah larangan tambahan.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Constant yang berjenis sama dihitung dengan kunci (lingkup, nama); kemunculan kedua ditolak.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan, cek_ganda):\n    hasil = []\n    kemunculan = {}\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        if x["jenis"] in cek_ganda:\n            kunci = (x["lingkup"], x["nama"])\n            kemunculan[kunci] = kemunculan.get(kunci, 0) + 1\n            if kemunculan[kunci] > 1:\n                alasan.append(f"duplikat di lingkup {x[\'lingkup\']}")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil, kemunculan',
+        "pipeline_notes": ['Tabel memuat 6 identifier: 5 VALID dan 1 TIDAK VALID (MAKS_HARGA kedua di Produk).',
+             'Ringkasan duplikat: Produk.MAKS_HARGA (2x).',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 1 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['MAKS_HARGA kedua di Produk',
+               'MAKS_HARGA_LAIN atau hapus duplikat',
+               'constant duplikat dalam satu lingkup']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['Ringkasan duplikat: Produk.MAKS_HARGA (2x).']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi. Ditambah larangan duplikat.'],
+             ['contoh.java', 'Source Java: duplikat constant per class.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 6 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta duplikat constant per class.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
+
+    # ---------------- Variant 20 ----------------
+    ebnf20 = (VAR / "20-generik-dan-anotasi" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "20-generik-dan-anotasi",
+        "slug": "20-generik-dan-anotasi",
+        "title": '20. Generik dan Anotasi',
+        "fokus": 'annotation, type_parameter, generic method',
+        "summary": ['Bentuk DSL: check ... uses ...; jenis class, annotation, type_parameter, field, method, parameter, local.',
+             'Source Java memuat 11 identifier, 1 tidak valid: type_parameter u.',
+             'Pemakaian @Penanda tidak dihitung sebagai deklarasi; hanya annotation_type_declaration.'],
+        "case_a": ['Tim pengembang memakai annotation type, class generik, generic method, dan anotasi. Nama annotation type, class, dan setiap type parameter diperiksa sebagai PascalCase.'],
+        "case_b": ['Aturan penamaan memakai empat konvensi standar. Pasangan jenis identifier dan konvensi yang dipakai ada di '
+             'tabel berikut.'],
+        "mapping": mapping_dari_aturan(VAR / '20-generik-dan-anotasi' / "aturan.dsl"),
+        "extra_rules": [],
+        "b_notes": ['type_parameter diperiksa PascalCase, termasuk T, u, K, V.',
+             'annotation adalah nama @interface; pemakaian @Penanda tidak punya nama deklarasi sendiri.'],
+        "konvensi": konvensi_standar(),
+        "tokens": token_dasar(r"\b(?:class|annotation|type_parameter|field|method|parameter|local)\b", "type_parameter"),
+        "token_notes": ['Batas kata \\b mencegah checkclass dibaca sebagai CHECK lalu JENIS. Pola JENIS dan GAYA juga memakai \\b '
+             'di ujung.',
+             'Alternatif di dalam JENIS dan GAYA dipilih lexer berdasarkan teks terpanjang yang cocok; urutan pilihan '
+             'tidak membuat satu token tertukar dengan yang lain.',
+             'Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan. Spasi tidak muncul di parse tree.',
+             'SEMICOLON adalah literal ; pada grammar. Tanda ini wajib ada setelah konvensi.',
+             'Nama konvensi pada DSL adalah kata kunci (token GAYA), bukan pola nama identifier. Pola nama diperiksa '
+             'terpisah oleh interpreter.'],
+        "regex_notes": ['Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh '
+             'nama diperiksa.',
+             'Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan '
+             'camelCase memakai [A-Za-z0-9]* setelah huruf pertama.',
+             'snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, '
+             'atau dobel ditolak.'],
+        "ebnf": ebnf20,
+        "ebnf_notes": ebnf_notes_dasar(),
+        "ebnf_extra": ['program memakai aturan+ di Lark. Tanda + setara aturan , { aturan } pada EBNF.',
+             'Spasi di antara token diabaikan lexer. EBNF hanya mengatur urutan token.',
+             'Grammar hanya menentukan apakah aturan.dsl sah secara sintaks; arti jenis -> konvensi dijalankan '
+             'interpreter di Soal 4.'],
+        "dsl_examples": [{'jenis': 'paragraf', 'text': 'Benar: check class uses PascalCase;'},
+             {'jenis': 'kode', 'text': 'check class uses PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.',
+                        'JENIS memilih class dan GAYA memilih PascalCase. Parser selesai di titik koma.']},
+             {'jenis': 'paragraf', 'text': 'Salah: check class PascalCase;'},
+             {'jenis': 'bullet',
+              'items': ['Setelah class, parser mengharapkan USES. Token berikutnya PascalCase (GAYA), sehingga parsing '
+                        'gagal.',
+                        'Aturan ganda untuk class lolos parser tetapi ditolak interpreter sebagai aturan ganda.']}],
+        "kind_map": [['class', 'class_declaration, field name.'],
+             ['annotation', 'annotation_type_declaration, field name.'],
+             ['type_parameter', 'type_parameter, ambil child type_identifier pertama.'],
+             ['field', 'variable_declarator yang parent-nya field_declaration tanpa static+final.'],
+             ['method', 'method_declaration, field name.'],
+             ['parameter', 'formal_parameter, field name (termasuk komponen record dan lambda bertipe).'],
+             ['local', 'variable_declarator yang parent-nya local_variable_declaration.']],
+        "tree_notes": ['Hanya node deklarasi yang diambil. Identifier yang muncul sebagai pemakaian di ekspresi tidak punya '
+             'handler, jadi tidak dihitung.',
+             'Deklarator ganda seperti int a, b; menghasilkan dua variable_declarator dan keduanya diambil.',
+             'Nomor baris diambil dari start_point nama lalu ditambah satu (Tree-sitter mulai dari 0).',
+             'annotation_type_declaration dipetakan ke annotation.',
+             'Generic method <K, V> void simpan(K kunci, V nilai) memiliki dua type_parameter dan dua formal_parameter.',
+             'Local salinan di dalam generic method tetap diambil sebagai local.'],
+        "pipeline_steps": ['Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi.',
+             'Tree-sitter mem-parsing contoh.java dan ekstrak() mengumpulkan baris, jenis, dan nama deklarasi.',
+             'Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.',
+             'Tabel dicetak; program mengembalikan kode keluar 1 jika ada nama yang tidak valid.'],
+        "pipeline_snippet": 'def periksa_semua(daftar, aturan):\n    hasil = []\n    for x in daftar:\n        alasan = []\n        gaya = aturan.get(x["jenis"])\n        if gaya is not None and not re.fullmatch(POLA[gaya], x["nama"]):\n            alasan.append(f"tidak sesuai {gaya}")\n        if alasan:\n            status = "TIDAK VALID"\n            ket = "; ".join(alasan)\n        elif gaya is not None:\n            status = "VALID"\n            ket = ""\n        else:\n            status = "DILEWATI"\n            ket = ""\n        hasil.append((x["baris"], x["jenis"], x["nama"], gaya or "-",\n                      status, ket))\n    return hasil',
+        "pipeline_notes": ['Tabel memuat 11 identifier: 10 VALID dan 1 TIDAK VALID (u).',
+             'Rincian: 1 annotation, 1 class, 4 type_parameter (T, u, K, V), 1 field, 1 method, 2 parameter, 1 local.',
+             'Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan '
+             'kode keluar 2.'],
+        "result_widths": [1.2, 2.3, 2.6, 3.5, 2.2, 4.8],
+        "result_code_cols": (2, 3),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan 1 nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [['u', 'U', 'type_parameter wajib PascalCase']],
+             "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Hasil uji dan kasus batas"},
+            {"jenis": "bullet", "items": ['Rincian: 1 annotation, 1 class, 4 type_parameter (T, u, K, V), 1 field, 1 method, 2 parameter, 1 local.']},
+        ],
+        "files": [['aturan.dsl', 'Aturan jenis -> konvensi.'],
+             ['contoh.java', 'Source Java: annotation, type_parameter, generic method.'],
+             ['grammar.ebnf', 'Jawaban tertulis Soal 2.'],
+             ['grammar.lark', 'Grammar Lark untuk Soal 3.'],
+             ['pipeline.py', 'Ekstraksi Tree-sitter dan interpreter (Soal 3 dan 4).'],
+             ['uji.py', 'Menjalankan uji dan menulis hasil.txt.'],
+             ['hasil.txt', 'Keluaran asli: parse tree, CST, tabel 11 identifier.']],
+        "closing": ['Gunakan varian ini bila soal meminta annotation, type_parameter, generic method.', "Tabel hasil di PDF ini berasal dari hasil.txt keluaran uji nyata."],
+    })
     return configs
 
 

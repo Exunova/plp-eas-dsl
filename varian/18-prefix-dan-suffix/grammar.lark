@@ -1,0 +1,19 @@
+// DSL aturan penamaan Java: larangan awalan field dan akhiran class
+program: perintah+
+perintah: aturan | larangan_prefix | larangan_suffix
+aturan: CHECK JENIS USES GAYA ";"
+larangan_prefix: FORBID PREFIX STRING FOR JENIS ";"
+larangan_suffix: FORBID SUFFIX STRING FOR JENIS ";"
+
+CHECK: /\bcheck\b/
+USES: /\buses\b/
+FORBID: /\bforbid\b/
+PREFIX: /\bprefix\b/
+SUFFIX: /\bsuffix\b/
+STRING: /"[^"]*"/
+FOR: /\bfor\b/
+JENIS: /\b(?:class|field|method)\b/
+GAYA: /\b(?:PascalCase|camelCase|snake_case|UPPER_SNAKE_CASE)\b/
+
+%import common.WS
+%ignore WS

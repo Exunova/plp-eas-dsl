@@ -1,0 +1,47 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    camelCase
+  aturan
+    check
+    method
+    uses
+    camelCase
+  aturan
+    check
+    constant
+    uses
+    UPPER_SNAKE_CASE
+  aturan
+    check
+    local
+    uses
+    snake_case
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))) (class_declaration name: (identifier) body: (class_body)) (class_declaration name: (identifier) body: (class_body)))
+
+Baris | Jenis    | Nama               | Konvensi          | Status      | Keterangan
+1     | class    | Rekap2             | PascalCase        | TIDAK VALID | tidak sesuai PascalCase
+2     | constant | BATAS2             | UPPER_SNAKE_CASE  | TIDAK VALID | tidak sesuai UPPER_SNAKE_CASE
+2     | constant | BATAS_HARIAN       | UPPER_SNAKE_CASE  | VALID       | 
+3     | field    | jumlah2            | camelCase         | TIDAK VALID | tidak sesuai camelCase
+3     | field    | jumlahDua          | camelCase         | VALID       | 
+4     | method   | hitung2            | camelCase         | TIDAK VALID | tidak sesuai camelCase
+5     | local    | total_2            | snake_case        | TIDAK VALID | tidak sesuai snake_case
+5     | local    | total_dua          | snake_case        | VALID       | 
+7     | method   | cetakStruk         | camelCase         | VALID       | 
+9     | class    | RekapBaru          | PascalCase        | VALID       | 
+10    | class    | rekap_baru2        | PascalCase        | TIDAK VALID | tidak sesuai PascalCase
+
+11 identifier, 6 tidak valid
+(kode keluar 1)

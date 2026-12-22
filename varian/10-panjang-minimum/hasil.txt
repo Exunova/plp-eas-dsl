@@ -1,0 +1,45 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    camelCase
+  aturan
+    check
+    method
+    uses
+    camelCase
+  aturan
+    check
+    constant
+    uses
+    UPPER_SNAKE_CASE
+  aturan
+    check
+    local
+    uses
+    snake_case
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))))))) (class_declaration name: (identifier) body: (class_body)))
+
+Baris | Jenis    | Nama               | Konvensi          | Status      | Keterangan
+1     | class    | A                  | PascalCase        | TIDAK VALID | kurang dari 3 karakter
+2     | field    | id                 | camelCase         | TIDAK VALID | kurang dari 3 karakter
+2     | field    | nilaiAkhir         | camelCase         | VALID       | 
+3     | method   | go                 | camelCase         | TIDAK VALID | kurang dari 3 karakter
+4     | method   | hitungTotal        | camelCase         | VALID       | 
+5     | local    | x                  | snake_case        | TIDAK VALID | kurang dari 3 karakter
+5     | local    | ab                 | snake_case        | TIDAK VALID | kurang dari 3 karakter
+5     | local    | total_item         | snake_case        | VALID       | 
+8     | class    | Nilai              | PascalCase        | VALID       | 
+
+9 identifier, 5 tidak valid
+(kode keluar 1)

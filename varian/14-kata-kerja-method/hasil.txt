@@ -1,0 +1,38 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    camelCase
+  aturan
+    check
+    method
+    uses
+    camelCase
+  aturan
+    check
+    local
+    uses
+    snake_case
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))))
+
+Baris | Jenis  | Nama               | Konvensi          | Status      | Keterangan
+1     | class  | Buku               | PascalCase        | VALID       | 
+2     | field  | jumlahHalaman      | camelCase         | VALID       | 
+3     | method | hitungTotal        | camelCase         | VALID       | 
+4     | local  | total_halaman      | snake_case        | VALID       | 
+6     | method | tampilJudul        | camelCase         | VALID       | 
+7     | method | jumlahHalaman      | camelCase         | TIDAK VALID | tidak diawali kata kerja
+8     | method | GetJudul           | camelCase         | TIDAK VALID | tidak sesuai camelCase; tidak diawali kata kerja
+
+7 identifier, 2 tidak valid
+(kode keluar 1)

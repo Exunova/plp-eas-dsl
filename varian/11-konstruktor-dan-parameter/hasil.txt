@@ -1,0 +1,57 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    camelCase
+  aturan
+    check
+    constant
+    uses
+    UPPER_SNAKE_CASE
+  aturan
+    check
+    constructor
+    uses
+    PascalCase
+  aturan
+    check
+    method
+    uses
+    camelCase
+  aturan
+    check
+    parameter
+    uses
+    camelCase
+  aturan
+    check
+    local
+    uses
+    snake_case
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier))) (constructor_declaration name: (identifier) parameters: (formal_parameters (formal_parameter type: (integral_type) name: (identifier))) body: (constructor_body (expression_statement (assignment_expression left: (identifier) right: (identifier))))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters (formal_parameter type: (integral_type) name: (identifier)) (formal_parameter type: (integral_type) name: (identifier))) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (binary_expression left: (identifier) right: (identifier)))))))) (class_declaration name: (identifier) body: (class_body (constructor_declaration name: (identifier) parameters: (formal_parameters) body: (constructor_body)))))
+
+Baris | Jenis       | Nama               | Konvensi          | Status      | Keterangan
+1     | class       | Akun               | PascalCase        | VALID       | 
+2     | constant    | MAKS_SALDO         | UPPER_SNAKE_CASE  | VALID       | 
+3     | field       | saldoAkun          | camelCase         | VALID       | 
+4     | constructor | Akun               | PascalCase        | VALID       | 
+4     | parameter   | saldoAwal          | camelCase         | VALID       | 
+7     | method      | setor              | camelCase         | VALID       | 
+7     | parameter   | jumlahSetor        | camelCase         | VALID       | 
+7     | parameter   | JumlahBonus        | camelCase         | TIDAK VALID | tidak sesuai camelCase
+8     | local       | saldo_baru         | snake_case        | VALID       | 
+11    | class       | akun               | PascalCase        | TIDAK VALID | tidak sesuai PascalCase
+12    | constructor | akun               | PascalCase        | TIDAK VALID | tidak sesuai PascalCase
+
+11 identifier, 3 tidak valid
+(kode keluar 1)

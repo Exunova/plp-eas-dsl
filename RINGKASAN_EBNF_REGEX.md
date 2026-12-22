@@ -161,3 +161,21 @@ Duplikat field dihitung dengan kunci `(lingkup, nama)`, bukan hanya nama class s
 3. Interpreter memilih regex dari konvensi, lalu `re.fullmatch`.
 4. Status: VALID, TIDAK VALID, atau DILEWATI bila jenis tidak punya aturan.
 5. Kode keluar: 0 semua valid, 1 ada tidak valid, 2 aturan/source ERROR.
+
+## 10. Varian tambahan 08-20
+
+| Folder | Fokus |
+|---|---|
+| `08-package-dan-import` | package dan import diabaikan oleh ekstraksi |
+| `09-larangan-angka` | semua konvensi tanpa angka |
+| `10-panjang-minimum` | nama minimal tiga karakter |
+| `11-konstruktor-dan-parameter` | constructor dan formal_parameter |
+| `12-interface-dan-enum` | interface, enum, enum_constant, field interface |
+| `13-modifier-dan-konstanta` | urutan modifier static/final |
+| `14-kata-kerja-method` | method harus diawali kata kerja |
+| `15-method-boolean` | method boolean diawali is/has/can |
+| `16-konvensi-campuran` | konvensi per jenis dari DSL |
+| `17-nama-satu-huruf` | nama satu huruf dan akronim |
+| `18-prefix-dan-suffix` | larangan awalan dan akhiran nama |
+| `19-duplikat-konstanta` | duplikat constant per class |
+| `20-generik-dan-anotasi` | annotation, type_parameter, generic method |
