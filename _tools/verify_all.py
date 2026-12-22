@@ -44,7 +44,7 @@ def main():
             ok = False
             baris.append("GAGAL: berkas hilang " + ", ".join(hilang))
         hasil = folder / "hasil.txt"
-        sebelum = hasil.read_bytes() if hasil.exists() else None
+        sebelum = hasil.read_text(encoding="utf-8") if hasil.exists() else None
         if hasil.exists():
             teks = hasil.read_text(encoding="utf-8")
             for kunci in ("PARSE TREE DSL (LARK)", "TREE-SITTER CST", "identifier,"):
@@ -60,7 +60,7 @@ def main():
                 baris.append("GAGAL uji: " + r.stdout.strip()[-500:] + r.stderr.strip()[-500:])
             else:
                 baris.append("uji: " + r.stdout.splitlines()[-1])
-            sesudah = hasil.read_bytes() if hasil.exists() else None
+            sesudah = hasil.read_text(encoding="utf-8") if hasil.exists() else None
             if sebelum != sesudah:
                 ok = False
                 baris.append("GAGAL: hasil.txt berubah saat uji; commit hasil.txt terbaru")
@@ -90,7 +90,8 @@ def main():
         catatan.append(f"Arsip PDF varian ok: {len(arsip_pdf)} berkas")
 
     catatan.append("SEMUA LOLOS" if ok else "ADA KEGAGALAN")
-    LAPORAN.write_text("\n".join(catatan) + "\n", encoding="utf-8")
+    LAPORAN.write_text("\n".join(catatan) + "\n", encoding="utf-8",
+                        newline="\n")
     print(catatan[-1])
     return 0 if ok else 1
 

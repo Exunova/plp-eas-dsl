@@ -14,7 +14,7 @@ def main():
     (HERE / "hasil.txt").write_text(
         "$ python pipeline.py aturan.dsl contoh.java\n"
         + r.stdout.rstrip() + f"\n(kode keluar {r.returncode})\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
 
     baris = []
     for teks in r.stdout.splitlines():
@@ -36,7 +36,7 @@ def main():
     (HERE / "hasil_tambahan.txt").write_text(
         "$ python pipeline.py aturan.dsl contoh_tambahan.java\n"
         + r2.stdout.rstrip() + f"\n(kode keluar {r2.returncode})\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     baris2 = []
     for teks in r2.stdout.splitlines():
         kolom = [x.strip() for x in teks.split("|")]

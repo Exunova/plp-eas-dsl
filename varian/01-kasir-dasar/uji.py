@@ -56,7 +56,7 @@ def main():
     (HERE / "hasil.txt").write_text(
         "$ python pipeline.py aturan.dsl contoh.java\n"
         + r.stdout.rstrip() + f"\n(kode keluar {r.returncode})\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
 
     r2 = jalankan("aturan_local_camel.dsl")
     lulus &= cek("aturan_local_camel.dsl", r2, 1, [
@@ -65,7 +65,7 @@ def main():
     (HERE / "hasil_local_camel.txt").write_text(
         "$ python pipeline.py aturan_local_camel.dsl contoh.java\n"
         + r2.stdout.rstrip() + f"\n(kode keluar {r2.returncode})\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
 
     print("LOLOS" if lulus else "GAGAL")
     return 0 if lulus else 1

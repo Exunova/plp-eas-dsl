@@ -14,7 +14,7 @@ def main():
     (HERE / "hasil.txt").write_text(
         "$ python pipeline.py aturan.dsl contoh.java\n"
         + r.stdout.rstrip() + f"\n(kode keluar {r.returncode})\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
 
     baris = []
     for teks in r.stdout.splitlines():

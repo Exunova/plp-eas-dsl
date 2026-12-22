@@ -39,7 +39,7 @@ def main():
     (HERE / "hasil.txt").write_text(
         "$ python pipeline.py aturan.dsl contoh.java\n"
         + r.stdout.rstrip() + f"\n(kode keluar {r.returncode})\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
 
     kasus = [
         ("aturan_duplikat.dsl", "contoh.java", "aturan ganda"),
@@ -57,7 +57,7 @@ def main():
                        f"pesan '{pesan}' {'ada' if pesan in hasil.stdout else 'TIDAK ADA'}")
         print(("OK " if ok else "GAGAL ") + catatan[-1])
     (HERE / "hasil_uji.txt").write_text("\n".join(catatan) + "\n",
-                                       encoding="utf-8")
+                                       encoding="utf-8", newline="\n")
 
     print("LOLOS" if lulus else "GAGAL")
     return 0 if lulus else 1
