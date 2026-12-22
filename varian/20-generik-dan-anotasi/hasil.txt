@@ -1,0 +1,57 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    annotation
+    uses
+    PascalCase
+  aturan
+    check
+    type_parameter
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    camelCase
+  aturan
+    check
+    method
+    uses
+    camelCase
+  aturan
+    check
+    parameter
+    uses
+    camelCase
+  aturan
+    check
+    local
+    uses
+    snake_case
+
+TREE-SITTER CST
+(program (annotation_type_declaration name: (identifier) body: (annotation_type_body)) (class_declaration (modifiers (marker_annotation name: (identifier))) name: (identifier) type_parameters: (type_parameters (type_parameter (type_identifier)) (type_parameter (type_identifier))) body: (class_body (field_declaration (modifiers) type: (type_identifier) declarator: (variable_declarator name: (identifier))) (method_declaration type_parameters: (type_parameters (type_parameter (type_identifier)) (type_parameter (type_identifier))) type: (void_type) name: (identifier) parameters: (formal_parameters (formal_parameter type: (type_identifier) name: (identifier)) (formal_parameter type: (type_identifier) name: (identifier))) body: (block (local_variable_declaration type: (type_identifier) declarator: (variable_declarator name: (identifier) value: (identifier))))))))
+
+Baris | Jenis          | Nama               | Konvensi          | Status      | Keterangan
+1     | annotation     | Penanda            | PascalCase        | VALID       | 
+3     | class          | Kotak              | PascalCase        | VALID       | 
+3     | type_parameter | T                  | PascalCase        | VALID       | 
+3     | type_parameter | u                  | PascalCase        | TIDAK VALID | tidak sesuai PascalCase
+4     | field          | isi                | camelCase         | VALID       | 
+5     | method         | simpan             | camelCase         | VALID       | 
+5     | type_parameter | K                  | PascalCase        | VALID       | 
+5     | type_parameter | V                  | PascalCase        | VALID       | 
+5     | parameter      | kunci              | camelCase         | VALID       | 
+5     | parameter      | nilai              | camelCase         | VALID       | 
+6     | local          | salinan            | snake_case        | VALID       | 
+
+11 identifier, 1 tidak valid
+(kode keluar 1)

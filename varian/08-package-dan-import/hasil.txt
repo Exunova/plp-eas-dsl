@@ -1,0 +1,46 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    camelCase
+  aturan
+    check
+    method
+    uses
+    camelCase
+  aturan
+    check
+    constant
+    uses
+    UPPER_SNAKE_CASE
+  aturan
+    check
+    local
+    uses
+    snake_case
+
+TREE-SITTER CST
+(program (package_declaration (scoped_identifier scope: (identifier) name: (identifier))) (import_declaration (scoped_identifier scope: (scoped_identifier scope: (identifier) name: (identifier)) name: (identifier))) (import_declaration (scoped_identifier scope: (scoped_identifier scope: (identifier) name: (identifier)) name: (identifier))) (class_declaration name: (identifier) body: (class_body (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (identifier)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))) (class_declaration name: (identifier) body: (class_body)))
+
+Baris | Jenis    | Nama               | Konvensi          | Status      | Keterangan
+6     | class    | DataNilai          | PascalCase        | VALID       | 
+7     | constant | MAX_NILAI          | UPPER_SNAKE_CASE  | VALID       | 
+7     | constant | batasLulus         | UPPER_SNAKE_CASE  | TIDAK VALID | tidak sesuai UPPER_SNAKE_CASE
+8     | field    | nilaiAkhir         | camelCase         | VALID       | 
+8     | field    | NilaiAwal          | camelCase         | TIDAK VALID | tidak sesuai camelCase
+9     | method   | hitungNilai        | camelCase         | VALID       | 
+10    | local    | total_nilai        | snake_case        | VALID       | 
+10    | local    | totalNilai         | snake_case        | TIDAK VALID | tidak sesuai snake_case
+12    | method   | CetakNilai         | camelCase         | TIDAK VALID | tidak sesuai camelCase
+14    | class    | dataSiswa          | PascalCase        | TIDAK VALID | tidak sesuai PascalCase
+
+10 identifier, 5 tidak valid
+(kode keluar 1)

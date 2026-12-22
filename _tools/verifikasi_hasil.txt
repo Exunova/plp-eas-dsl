@@ -5,6 +5,19 @@
 05-konvensi-ketat: uji: LOLOS
 06-uji-dan-error: uji: LOLOS
 07-lingkup-deklarasi: uji: LOLOS
-PDF utama ok: Panduan_EAS_PLP_2B_Lengkap.pdf (1625063 byte)
-Arsip PDF varian ok: 7 berkas
+08-package-dan-import: uji: LOLOS
+09-larangan-angka: uji: LOLOS
+10-panjang-minimum: uji: LOLOS
+11-konstruktor-dan-parameter: uji: LOLOS
+12-interface-dan-enum: uji: LOLOS
+13-modifier-dan-konstanta: uji: LOLOS
+14-kata-kerja-method: uji: LOLOS
+15-method-boolean: uji: LOLOS
+16-konvensi-campuran: uji: LOLOS
+17-nama-satu-huruf: uji: LOLOS
+18-prefix-dan-suffix: uji: LOLOS
+19-duplikat-konstanta: uji: LOLOS
+20-generik-dan-anotasi: uji: LOLOS
+PDF utama ok: Panduan_EAS_PLP_2B_Lengkap.pdf (3857051 byte)
+Arsip PDF varian ok: 20 berkas
 SEMUA LOLOS

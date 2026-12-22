@@ -1,0 +1,49 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  perintah
+    aturan
+      check
+      class
+      uses
+      PascalCase
+  perintah
+    aturan
+      check
+      field
+      uses
+      camelCase
+  perintah
+    aturan
+      check
+      method
+      uses
+      camelCase
+  perintah
+    larangan_prefix
+      forbid
+      prefix
+      "m_"
+      for
+      field
+  perintah
+    larangan_suffix
+      forbid
+      suffix
+      "Impl"
+      for
+      class
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))) (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))) (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))))))
+
+Baris | Jenis  | Nama               | Konvensi          | Status      | Keterangan
+1     | class  | GudangImpl         | PascalCase        | TIDAK VALID | akhiran Impl
+2     | field  | m_jumlahBarang     | camelCase         | TIDAK VALID | tidak sesuai camelCase; awalan m_
+3     | field  | jumlahBarang       | camelCase         | VALID       | 
+4     | method | hitungTotal        | camelCase         | VALID       | 
+6     | class  | Gudang             | PascalCase        | VALID       | 
+7     | field  | m_stok             | camelCase         | TIDAK VALID | tidak sesuai camelCase; awalan m_
+
+6 identifier, 3 tidak valid
+(kode keluar 1)

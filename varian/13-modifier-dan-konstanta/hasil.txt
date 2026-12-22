@@ -1,0 +1,48 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    camelCase
+  aturan
+    check
+    constant
+    uses
+    UPPER_SNAKE_CASE
+  aturan
+    check
+    method
+    uses
+    camelCase
+  aturan
+    check
+    local
+    uses
+    snake_case
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration (modifiers) type: (type_identifier) declarator: (variable_declarator name: (identifier) value: (string_literal (string_fragment)))) (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))))))))
+
+Baris | Jenis    | Nama               | Konvensi          | Status      | Keterangan
+1     | class    | Simpanan           | PascalCase        | VALID       | 
+2     | constant | MAKS_DATA          | UPPER_SNAKE_CASE  | VALID       | 
+3     | constant | MIN_DATA           | UPPER_SNAKE_CASE  | VALID       | 
+4     | constant | NAMA_BANK          | UPPER_SNAKE_CASE  | VALID       | 
+5     | constant | BATAS_WAKTU        | UPPER_SNAKE_CASE  | VALID       | 
+6     | constant | batasKecil         | UPPER_SNAKE_CASE  | TIDAK VALID | tidak sesuai UPPER_SNAKE_CASE
+7     | field    | hitunganStatic     | camelCase         | VALID       | 
+8     | field    | nilaiTetap         | camelCase         | VALID       | 
+9     | field    | jumlah             | camelCase         | VALID       | 
+10    | field    | nilaiBiasa         | camelCase         | VALID       | 
+11    | method   | hitung             | camelCase         | VALID       | 
+12    | local    | total_simpanan     | snake_case        | VALID       | 
+
+12 identifier, 1 tidak valid
+(kode keluar 1)

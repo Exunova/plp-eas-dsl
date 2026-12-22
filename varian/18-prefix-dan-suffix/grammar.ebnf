@@ -1,0 +1,9 @@
+(* EBNF aturan DSL pemeriksa penamaan identifier Java *)
+program          = perintah , { perintah } ;
+perintah         = aturan | larangan_prefix | larangan_suffix ;
+aturan           = "check" , jenis , "uses" , konvensi , ";" ;
+larangan_prefix = "forbid" , "prefix" , string , "for" , jenis , ";" ;
+larangan_suffix = "forbid" , "suffix" , string , "for" , jenis , ";" ;
+string           = '"' , { huruf | "_" } , '"' ;
+jenis            = "class" | "field" | "method" ;
+konvensi        = "PascalCase" | "camelCase" | "snake_case" | "UPPER_SNAKE_CASE" ;
