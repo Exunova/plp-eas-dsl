@@ -18,6 +18,8 @@
 18-prefix-dan-suffix: uji: LOLOS
 19-duplikat-konstanta: uji: LOLOS
 20-generik-dan-anotasi: uji: LOLOS
+21-kode-gudang: uji: LOLOS: aturan awal, perubahan, batas dan input salah
+22-severity-opsional: uji: LOLOS: aturan awal, perubahan, batas dan input salah
 PDF utama ok: Panduan_EAS_PLP_2B_Lengkap.pdf (4052567 byte)
-Arsip PDF varian ok: 20 berkas
+Arsip PDF varian ok: 22 berkas
 SEMUA LOLOS

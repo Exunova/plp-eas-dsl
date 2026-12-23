@@ -55,6 +55,11 @@ Semua bahan asli yang menjadi dasar simulasi ada di [konteks/README.md](konteks/
 | `varian/18-prefix-dan-suffix` | Larangan awalan dan akhiran nama | 6 identifier, 3 tidak valid | 99-104 |
 | `varian/19-duplikat-konstanta` | Duplikat constant per class | 6 identifier, 1 tidak valid | 105-110 |
 | `varian/20-generik-dan-anotasi` | Annotation, type_parameter, generic method | 11 identifier, 1 tidak valid | 111-116 |
+| [varian/21-kode-gudang](varian/21-kode-gudang/) | Kode field dengan blok karakter tetap | 6 identifier, 3 tidak valid | [PDF 21](_build/pdf_varian/Panduan_21_Kode_Gudang.pdf) |
+| [varian/22-severity-opsional](varian/22-severity-opsional/) | Severity opsional dengan default warning | 11 identifier, 6 tidak valid, 1 error | [PDF 22](_build/pdf_varian/Panduan_22_Severity_Opsional.pdf) |
+
+Varian 21 dan 22 adalah suplemen mandiri di luar PDF utama dan generator DOCX 01–20.
+Jalankan juga `python pipeline.py aturan_uji.dsl contoh.java` di folder masing-masing untuk melihat dampak perubahan aturan.
 
 Ringkasan tertulis ada di [RINGKASAN_EBNF_REGEX.md](RINGKASAN_EBNF_REGEX.md).
 

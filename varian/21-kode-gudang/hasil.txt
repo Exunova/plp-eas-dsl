@@ -1,0 +1,29 @@
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+  aturan
+    check
+    field
+    uses
+    kode
+  aturan
+    check
+    method
+    uses
+    camelCase
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (field_declaration type: (type_identifier) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier))) (field_declaration type: (type_identifier) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))))
+
+Baris | Jenis    | Nama               | Konvensi          | Status
+1     | class    | RakBarang          | PascalCase        | VALID
+2     | field    | ABCabMNOPX7        | kode              | VALID
+2     | field    | ABCabMNOPY7        | kode              | TIDAK VALID
+3     | field    | ABCabMNOPX77       | kode              | TIDAK VALID
+3     | field    | ABCaBMNOPX7        | kode              | TIDAK VALID
+4     | method   | cekRak             | camelCase         | VALID
+6 identifier, 3 tidak valid

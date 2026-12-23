@@ -1,0 +1,61 @@
+PARSE TREE DSL (LARK)
+program
+  aturan
+    check
+    class
+    uses
+    PascalCase
+    severity
+    error
+  aturan
+    check
+    method
+    uses
+    camelCase
+    severity
+    warning
+  aturan
+    check
+    field
+    uses
+    camelCase
+    None
+    None
+  aturan
+    check
+    parameter
+    uses
+    camelCase
+    None
+    None
+  aturan
+    check
+    constant
+    uses
+    UPPER_SNAKE_CASE
+    None
+    None
+  aturan
+    check
+    local
+    uses
+    snake_case
+    None
+    None
+
+TREE-SITTER CST
+(program (package_declaration (scoped_identifier scope: (identifier) name: (identifier))) (class_declaration name: (identifier) body: (class_body (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters (formal_parameter type: (integral_type) name: (identifier)) (formal_parameter type: (type_identifier) name: (identifier))) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (binary_expression left: (identifier) right: (identifier))) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))))
+
+Baris | Jenis    | Nama               | Konvensi          | Status
+2     | class    | tokoOnline         | PascalCase        | TIDAK VALID error
+3     | constant | MAX_ITEM           | UPPER_SNAKE_CASE  | VALID
+3     | constant | batasBeli          | UPPER_SNAKE_CASE  | TIDAK VALID warning
+4     | field    | harga              | camelCase         | VALID
+4     | field    | Stok               | camelCase         | TIDAK VALID warning
+5     | method   | tambahItem         | camelCase         | VALID
+5     | parameter | Jumlah             | camelCase         | TIDAK VALID warning
+5     | parameter | kodeBarang         | camelCase         | VALID
+6     | local    | total_harga        | snake_case        | VALID
+6     | local    | totalItem          | snake_case        | TIDAK VALID warning
+8     | method   | Cetak              | camelCase         | TIDAK VALID warning
+11 identifier, 6 tidak valid, 1 error

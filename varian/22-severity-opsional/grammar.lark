@@ -1,0 +1,14 @@
+// DSL aturan penamaan Java: check <jenis> uses <konvensi> [severity <level>];
+program: aturan+
+aturan: CHECK JENIS USES GAYA [SEVERITY LEVEL] ";"
+
+CHECK: /\bcheck\b/
+USES: /\buses\b/
+JENIS: /\b(?:class|field|method|constant|local|parameter)\b/
+GAYA: /\b(?:PascalCase|camelCase|snake_case|UPPER_SNAKE_CASE)\b/
+
+SEVERITY: /\bseverity\b/
+LEVEL: /\b(?:warning|error)\b/
+
+%import common.WS
+%ignore WS

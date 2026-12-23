@@ -1,0 +1,6 @@
+(* EBNF aturan DSL pemeriksa penamaan identifier Java *)
+program   = aturan , { aturan } ;
+aturan    = "check" , jenis , "uses" , konvensi , [ "severity" , level ] , ";" ;
+jenis     = "class" | "field" | "method" | "constant" | "local" | "parameter" ;
+konvensi  = "PascalCase" | "camelCase" | "snake_case" | "UPPER_SNAKE_CASE" ;
+level = "warning" | "error" ;
